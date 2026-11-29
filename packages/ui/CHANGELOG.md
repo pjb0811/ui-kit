@@ -1,5 +1,17 @@
 # @repo/ui
 
+## 10.8.0
+
+### Minor Changes
+
+- 6f60f0e: Pause Marquees while keyboard focus is inside a row, whatever `pauseOnHover` is set to. With `pauseOnHover={false}`, a focused link or button used to keep scrolling out of view. `pauseOnHover` now only controls whether the pointer pauses the row.
+
+### Patch Changes
+
+- 044a34a: Move Button's `aria-disabled` styles into the shared core button base. A loading Button looks the same as before. Calendar's previous and next month buttons, which use the same base, now also ignore pointer hover when they are disabled at the edge of the allowed range.
+- 1005baa: Give Input.Search's search button an accessible name. It rendered only an icon, so screen readers announced it as an unnamed button. It is now named by the locale's `search` text ("Search" by default, "검색" with `koKR`), and a new `searchLabel` prop overrides it.
+- fd16ee4: Let Table's server-mode pagination take `total: undefined` while the count is loading. The type required a number although the component already treats a missing total as an empty range that keeps the current page, so callers had to cast. The `total` key is still required in server mode.
+
 ## 10.7.0
 
 ### Minor Changes
