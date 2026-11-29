@@ -34,11 +34,12 @@ A thin wrapper with no props beyond `React.ComponentPropsWithRef<'input'>`.
 
 ## Input.Search {/* #input-search */}
 
-| Prop         | Type                                                                          | Default |
-| ------------ | ----------------------------------------------------------------------------- | ------- |
-| `allowClear` | `boolean`                                                                     | `true`  |
-| `onChange`   | `(e: ChangeEvent<HTMLInputElement> \| { target: { value: string } }) => void` | -       |
-| `onSearch`   | `(value: string) => void`                                                     | -       |
+| Prop          | Type                                                                          | Default                |
+| ------------- | ----------------------------------------------------------------------------- | ---------------------- |
+| `allowClear`  | `boolean`                                                                     | `true`                 |
+| `onChange`    | `(e: ChangeEvent<HTMLInputElement> \| { target: { value: string } }) => void` | -                      |
+| `onSearch`    | `(value: string) => void`                                                     | -                      |
+| `searchLabel` | `string` (accessible name of the search button)                               | Config locale `search` |
 
 `onSearch` fires on pressing Enter or clicking the search button. Also
 accepts the rest of `React.ComponentPropsWithRef<'input'>`.

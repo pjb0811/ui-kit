@@ -9,12 +9,15 @@ import { DEFAULT_LOCALE, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { input } from '../../../core';
+import { useLocale } from '../../../providers/config';
 import Button from '../button';
 
 const { Input: Core } = input;
 
 export interface Props extends React.ComponentPropsWithRef<'input'> {
   allowClear?: boolean;
+  /** Accessible name of the search button. Defaults to the locale's `search`. */
+  searchLabel?: string;
   onSearch?: (value: string) => void;
 }
 
@@ -25,12 +28,14 @@ const Search = ({
   value,
   disabled,
   allowClear = true,
+  searchLabel,
   onChange,
   onKeyDown: _onKeyDown,
   onSearch: _onSearch,
   ...props
 }: Props) => {
   const { locale } = useConfig();
+  const localeText = useLocale();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const mergedRef = useMergedRef(inputRef, ref);
@@ -139,6 +144,7 @@ const Search = ({
       </div>
       <Button
         icon={<SearchOutlined />}
+        aria-label={searchLabel ?? localeText.search}
         disabled={disabled}
         className={cn(
           'rounded-l-none',
