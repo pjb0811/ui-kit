@@ -43,9 +43,10 @@ const Marquees = ({
     //
   );
   const [padding, setPadding] = useState(0);
-  const { active: isPaused, handlers } = useHoverOrFocusWithin({
-    enabled: pauseOnHover,
-  });
+  // Focus inside always pauses, so a focused link or button stays in view;
+  // `pauseOnHover` only decides whether the pointer does too.
+  const { hovered, focusWithin, handlers } = useHoverOrFocusWithin();
+  const isPaused = focusWithin || (pauseOnHover && hovered);
 
   const throttledWidth = useThrottledValue(width, 200);
 

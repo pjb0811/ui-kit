@@ -203,11 +203,16 @@ export const PauseDisabled: Story = {
     const first = canvas.getAllByRole('link', { name: 'First link' })[0]!;
 
     await expect(track).not.toBeNull();
+    // The pointer alone does not pause when pauseOnHover is off.
     await userEvent.hover(first);
+    await expectTrackMotion(track!, true);
+    // Focus still pauses, so the focused link stays where it is.
     first.focus();
     await expect(first).toHaveFocus();
-    await expectTrackMotion(track!, true);
+    await expectTrackMotion(track!, false);
     await userEvent.unhover(first);
+    await expectTrackMotion(track!, false);
+    canvas.getByRole('button', { name: 'Outside focus target' }).focus();
     await expectTrackMotion(track!, true);
   },
 };
