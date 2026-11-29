@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fireEvent, fn, userEvent, within } from 'storybook/test';
 
-import { Input } from '@repo/ui';
+import { Config, Input, koKR } from '@repo/ui';
 import { cn } from '@repo/ui/utils';
 
 const meta: Meta<typeof Input.Search> = {
@@ -147,11 +147,7 @@ export const ImeComposition: Story = {
     await expect(args.onSearch).toHaveBeenCalledTimes(1);
     await expect(args.onSearch).toHaveBeenLastCalledWith('한');
 
-    await userEvent.click(
-      canvasElement.querySelector(
-        '[data-slot="input-search"] > [data-slot="button"]',
-      )!,
-    );
+    await userEvent.click(canvas.getByRole('button', { name: 'Search' }));
     await expect(args.onSearch).toHaveBeenCalledTimes(2);
   },
 };
@@ -168,5 +164,30 @@ export const CancelledKeyDown: Story = {
       key: 'Enter',
     });
     await expect(args.onSearch).not.toHaveBeenCalled();
+  },
+};
+
+export const SearchButtonName: Story = {
+  name: 'Search button has an accessible name',
+  render: () => (
+    <div className={cn('flex flex-col gap-4')}>
+      <Input.Search data-testid="default" />
+      <Config locale={koKR}>
+        <Input.Search data-testid="korean" />
+      </Config>
+      <Input.Search data-testid="custom" searchLabel="Find" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const button = (testId: string) =>
+      within(
+        canvasElement
+          .querySelector(`[data-testid="${testId}"]`)!
+          .closest('[data-slot="input-search"]') as HTMLElement,
+      ).getByRole('button', { name: /./ });
+
+    await expect(button('default')).toHaveAccessibleName('Search');
+    await expect(button('korean')).toHaveAccessibleName('검색');
+    await expect(button('custom')).toHaveAccessibleName('Find');
   },
 };
