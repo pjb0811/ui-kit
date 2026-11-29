@@ -11,8 +11,13 @@ import Pagination, {
   type Props as PaginationProps,
 } from '../molecules/pagination';
 
+// Server mode keeps `total` required so it is not forgotten, but it may be
+// `undefined` while the count is still loading.
 export type PaginationOptions = Omit<PaginationProps, 'total'> &
-  ({ mode?: 'client'; total?: never } | { mode: 'server'; total: number });
+  (
+    | { mode?: 'client'; total?: never }
+    | { mode: 'server'; total: number | undefined }
+  );
 
 export interface Column<T> {
   key: React.Key;

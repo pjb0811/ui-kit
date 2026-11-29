@@ -175,7 +175,7 @@ export const ServerRefetchKeepsPage: Story = {
           rowKey={row => row.id}
           pagination={{
             mode: 'server',
-            total: total as number,
+            total,
             onChange: setPage,
           }}
         />
