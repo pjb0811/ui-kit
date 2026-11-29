@@ -125,10 +125,6 @@ export interface Props extends Omit<
 const BUTTON_BASE = cn(
   'gap-2 font-medium whitespace-nowrap transition-all',
   'has-[>svg]:px-3',
-  // A loading button is aria-disabled rather than disabled (see
-  // `focusableWhenDisabled` below), so it needs the core base's `disabled:`
-  // look under this selector too.
-  'aria-disabled:pointer-events-none aria-disabled:opacity-50',
 );
 
 const variantClasses: Record<string, string> = {
