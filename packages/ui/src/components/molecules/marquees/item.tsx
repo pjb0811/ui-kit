@@ -54,9 +54,9 @@ const Item = ({
   const tweenRef = useRef<gsap.core.Tween | null>(null);
 
   const [width, setWidth] = useState<string | number>(_width);
-  const { active: isHoverOrFocusPaused, handlers } = useHoverOrFocusWithin({
-    enabled: pauseOnHover,
-  });
+  // Focus inside always pauses, so a focused link or button stays in view;
+  // `pauseOnHover` only decides whether the pointer does too.
+  const { hovered, focusWithin, handlers } = useHoverOrFocusWithin();
   // A reduced-motion preference replaces the loop with a scrollable track.
   const prefersReducedMotion = useMediaQuery(
     '(prefers-reduced-motion: reduce)',
@@ -90,7 +90,7 @@ const Item = ({
     setRepeatCount(resolveInitialRepeatCount(autoFill));
   }
 
-  const isPaused = pause || isHoverOrFocusPaused;
+  const isPaused = pause || focusWithin || (pauseOnHover && hovered);
 
   useEffect(() => {
     if (

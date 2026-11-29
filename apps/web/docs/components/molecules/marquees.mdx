@@ -43,4 +43,4 @@ Each `ItemProps` is `{ key?; children; speed?; autoFill?; pauseOnHover?; gap? }`
 
 ## Accessibility
 
-When the user has asked the system to reduce motion (`prefers-reduced-motion: reduce`), rows do not animate. Each row stays at its start and can be scrolled sideways instead, and it follows the setting if it changes while the page is open. The loop renders each row several times to stay seamless; only the first copy is exposed to assistive technology and the tab order, and the others are `aria-hidden` and `inert`.
+Keyboard focus inside a row always pauses it, so a focused link or button stays in view; `pauseOnHover` only decides whether the pointer pauses it too. When the user has asked the system to reduce motion (`prefers-reduced-motion: reduce`), rows do not animate. Each row stays at its start and can be scrolled sideways instead, and it follows the setting if it changes while the page is open. The loop renders each row several times to stay seamless; only the first copy is exposed to assistive technology and the tab order, and the others are `aria-hidden` and `inert`.
