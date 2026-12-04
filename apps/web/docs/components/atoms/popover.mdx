@@ -22,20 +22,23 @@ import { Button, Popover } from '@jbpark/ui-kit';
 
 ## Props
 
-| Prop           | Type                        | Default |
-| -------------- | ------------------------------ | ------- |
-| `title`        | `ReactNode`                    | -       |
-| `content`      | `ReactNode`                    | -       |
-| `placement`    | placement name (see below)     | `'top'` |
-| `open`         | `boolean`                      | -       |
-| `defaultOpen`  | `boolean`                      | -       |
-| `onOpenChange` | `(open: boolean) => void`      | -       |
-| `children`     | `ReactNode` (the trigger)      | -       |
+| Prop           | Type                       | Default |
+| -------------- | -------------------------- | ------- |
+| `title`        | `ReactNode`                | -       |
+| `content`      | `ReactNode`                | -       |
+| `placement`    | placement name (see below) | `'top'` |
+| `open`         | `boolean`                  | -       |
+| `defaultOpen`  | `boolean`                  | -       |
+| `onOpenChange` | `(open: boolean) => void`  | -       |
+| `disabled`     | `boolean`                  | `false` |
+| `children`     | `ReactNode` (the trigger)  | -       |
 
 `placement`: `'top' | 'left' | 'right' | 'bottom' | 'topLeft' | 'topRight' |
 'bottomLeft' | 'bottomRight' | 'leftTop' | 'leftBottom' | 'rightTop' |
 'rightBottom'`.
 
 Works both controlled (pass `open` + `onOpenChange`) and uncontrolled (pass
-`defaultOpen`, or neither). `Popover` also accepts the rest of
+`defaultOpen`, or neither). `disabled` keeps it closed on every path,
+including a controlled `open`, closes it if it is open, and does not call
+`onOpenChange`. `Popover` also accepts the rest of
 `React.ComponentPropsWithoutRef<'div'>` (applied to the content panel).

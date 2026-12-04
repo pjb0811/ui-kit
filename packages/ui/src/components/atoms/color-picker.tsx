@@ -55,14 +55,9 @@ const ColorPicker = ({
   return (
     <Popover
       placement="bottomLeft"
-      // Disabled keeps the popover closed on every path (pointer, keyboard,
-      // a controlled `open`), and closes one that is open.
-      open={disabled ? false : open}
-      onOpenChange={next => {
-        if (!disabled) {
-          setOpen(next);
-        }
-      }}
+      open={open}
+      disabled={disabled}
+      onOpenChange={setOpen}
       content={<HexColorPicker color={value} onChange={onChange} />}
     >
       <div
