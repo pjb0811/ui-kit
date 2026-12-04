@@ -68,7 +68,9 @@ const DatePicker = ({
   };
 
   const handleConfirm = () => {
-    if (!draftDate || !draftTime) return;
+    if (!draftDate || !draftTime) {
+      return;
+    }
 
     const [hours, minutes] = draftTime.split(':').map(Number);
 

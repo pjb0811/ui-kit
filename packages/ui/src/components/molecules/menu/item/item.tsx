@@ -153,26 +153,28 @@ const Item = ({
     onRovingKeyDown(domEvent);
   };
 
+  // A root item of a horizontal menu opens its children below it; every
+  // other popup opens to the side.
+  const opensBelow = root && isHorizontal;
+  const popupPlacementClassName = opensBelow
+    ? 'top-full left-0 pt-2 pl-0'
+    : 'top-0 left-full pt-0 pl-2';
+
   const childrenContainerClassNames = cn(
     isInline ? 'relative overflow-hidden' : 'absolute min-w-[200px]',
-    !isInline && root && isHorizontal
-      ? 'top-full left-0 pt-2 pl-0'
-      : !isInline
-        ? 'top-0 left-full pt-0 pl-2'
-        : 'pl-4',
+    isInline ? 'pl-4' : popupPlacementClassName,
   );
 
+  const popupStyle = opensBelow ? { paddingTop: top } : { paddingLeft: left };
   const childrenContainerStyle = isInline
-    ? {
-        paddingLeft: inlineOffset,
-      }
-    : root && isHorizontal
-      ? {
-          paddingTop: top,
-        }
-      : {
-          paddingLeft: left,
-        };
+    ? { paddingLeft: inlineOffset }
+    : popupStyle;
+
+  const selectedClassNames = root
+    ? ['border-current']
+    : [...STYLES.open.classes, ...STYLES.hover.classes];
+  const unselectedClassNames =
+    root && !!children?.length ? ['group-hover:border-current'] : [];
 
   return (
     <li
@@ -222,13 +224,7 @@ const Item = ({
         aria-current={selected ? true : undefined}
         className={cn(
           itemClassNames,
-          ...(selected
-            ? root
-              ? ['border-current']
-              : [...STYLES.open.classes, ...STYLES.hover.classes]
-            : root && !!children?.length
-              ? ['group-hover:border-current']
-              : []),
+          ...(selected ? selectedClassNames : unselectedClassNames),
           //
         )}
         style={root ? styles?.rootItem : styles?.item}

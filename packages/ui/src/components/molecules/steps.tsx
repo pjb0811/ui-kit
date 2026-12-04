@@ -36,6 +36,39 @@ export interface Props extends Omit<
   };
 }
 
+type Status = 'complete' | 'current' | 'upcoming' | 'error';
+
+const getStatus = (item: Item, index: number, currentIndex: number): Status => {
+  if (item.status === 'error') {
+    return 'error';
+  }
+
+  if (index < currentIndex) {
+    return 'complete';
+  }
+
+  return index === currentIndex ? 'current' : 'upcoming';
+};
+
+const STATUS_ICONS: Partial<Record<Status, React.ReactNode>> = {
+  complete: <Check className="size-4" />,
+  error: <TriangleAlert className="size-4" />,
+};
+
+const TITLE_CLASS_NAMES: Record<Status, string> = {
+  complete: 'text-foreground',
+  current: 'text-foreground',
+  upcoming: 'text-muted-foreground',
+  error: 'text-destructive',
+};
+
+const STATUS_TEXT: Record<Status, string> = {
+  complete: 'Completed',
+  current: 'Current step',
+  upcoming: 'Upcoming',
+  error: 'Error',
+};
+
 const Steps = ({
   items,
   current = 0,
@@ -74,14 +107,7 @@ const Steps = ({
         )}
       >
         {items.map((item, index) => {
-          const status =
-            item.status === 'error'
-              ? 'error'
-              : index < currentIndex
-                ? 'complete'
-                : index === currentIndex
-                  ? 'current'
-                  : 'upcoming';
+          const status = getStatus(item, index, currentIndex);
           const isCurrent = index === currentIndex;
 
           return (
@@ -117,25 +143,14 @@ const Steps = ({
                     //
                   )}
                 >
-                  {item.icon ??
-                    (status === 'complete' ? (
-                      <Check className="size-4" />
-                    ) : status === 'error' ? (
-                      <TriangleAlert className="size-4" />
-                    ) : (
-                      index + 1
-                    ))}
+                  {item.icon ?? STATUS_ICONS[status] ?? index + 1}
                 </span>
                 <span className="min-w-0">
                   <span
                     data-slot="steps-title"
                     className={cn(
                       'block text-sm font-medium',
-                      status === 'upcoming'
-                        ? 'text-muted-foreground'
-                        : status === 'error'
-                          ? 'text-destructive'
-                          : 'text-foreground',
+                      TITLE_CLASS_NAMES[status],
                       classNames?.title,
                       //
                     )}
@@ -153,15 +168,7 @@ const Steps = ({
                       {item.description}
                     </span>
                   )}
-                  <span className="sr-only">
-                    {status === 'complete'
-                      ? 'Completed'
-                      : status === 'current'
-                        ? 'Current step'
-                        : status === 'error'
-                          ? 'Error'
-                          : 'Upcoming'}
-                  </span>
+                  <span className="sr-only">{STATUS_TEXT[status]}</span>
                 </span>
               </div>
               {index < items.length - 1 && (

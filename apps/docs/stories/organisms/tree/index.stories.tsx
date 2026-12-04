@@ -247,13 +247,15 @@ const replaceChildren = (
   key: string,
   children: TreeNode[],
 ): TreeNode[] =>
-  list.map(node =>
-    node.key === key
-      ? { ...node, children }
-      : node.children
-        ? { ...node, children: replaceChildren(node.children, key, children) }
-        : node,
-  );
+  list.map(node => {
+    if (node.key === key) {
+      return { ...node, children };
+    }
+
+    return node.children
+      ? { ...node, children: replaceChildren(node.children, key, children) }
+      : node;
+  });
 
 const lazyNodes: TreeNode[] = [
   { key: 'src', label: 'src', leaf: false },
@@ -376,20 +378,19 @@ export const FileExplorer: Story = {
         .map(node => node.key),
     );
     const withIcons = (list: readonly TreeNode[]): TreeNode[] =>
-      list.map(node => ({
-        ...node,
-        icon:
-          node.leaf === false || node.children ? (
-            expanded.includes(node.key) ? (
-              <FolderOpen />
-            ) : (
-              <Folder />
-            )
-          ) : (
-            <File />
-          ),
-        children: node.children && withIcons(node.children),
-      }));
+      list.map(node => {
+        const folderIcon = expanded.includes(node.key) ? (
+          <FolderOpen />
+        ) : (
+          <Folder />
+        );
+
+        return {
+          ...node,
+          icon: node.leaf === false || node.children ? folderIcon : <File />,
+          children: node.children && withIcons(node.children),
+        };
+      });
 
     return (
       <>
