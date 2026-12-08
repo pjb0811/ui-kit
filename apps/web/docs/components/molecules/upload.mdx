@@ -7,7 +7,7 @@ import UploadDemo from '../../../src/demo/upload-demo';
 
 # Upload
 
-A click-or-drag dropzone that reads selected files into data URLs and renders a removable list, with image previews. Uncontrolled by default; pass `value` + `onChange` to control it.
+A click-or-drag dropzone that renders selected files as a removable list, with image previews (data URLs by default, see `preview`). Uncontrolled by default; pass `value` + `onChange` to control it.
 
 ```tsx
 import { Upload } from '@jbpark/ui-kit';
@@ -19,20 +19,21 @@ import { Upload } from '@jbpark/ui-kit';
 
 ## Props
 
-| Prop           | Type                                                                  | Default     |
-| -------------- | --------------------------------------------------------------------- | ----------- |
-| `multiple`     | `boolean`                                                             | `true`      |
-| `accept`       | `string` (input `accept`, e.g. `'image/*'`)                           | `'image/*'` |
-| `maxCount`     | `number` (max files; omit for unlimited)                              | -           |
-| `disabled`     | `boolean`                                                             | -           |
-| `value`        | `UploadFile[]` (controlled)                                           | -           |
-| `defaultValue` | `UploadFile[]`                                                        | `[]`        |
-| `onChange`     | `(files: UploadFile[]) => void`                                       | -           |
-| `onReject`     | `(info: { file: File; reason: 'max-count' \| 'read-error' }) => void` | -           |
-| `classNames`   | `{ dropzone?: string; list?: string; item?: string }`                 | -           |
-| `className`    | `string`                                                              | -           |
+| Prop           | Type                                                                  | Default      |
+| -------------- | --------------------------------------------------------------------- | ------------ |
+| `multiple`     | `boolean`                                                             | `true`       |
+| `accept`       | `string` (input `accept`, e.g. `'image/*'`)                           | `'image/*'`  |
+| `maxCount`     | `number` (max files; omit for unlimited)                              | -            |
+| `disabled`     | `boolean`                                                             | -            |
+| `preview`      | `'data-url' \| 'object-url' \| false`                                 | `'data-url'` |
+| `value`        | `UploadFile[]` (controlled)                                           | -            |
+| `defaultValue` | `UploadFile[]`                                                        | `[]`         |
+| `onChange`     | `(files: UploadFile[]) => void`                                       | -            |
+| `onReject`     | `(info: { file: File; reason: 'max-count' \| 'read-error' }) => void` | -            |
+| `classNames`   | `{ dropzone?: string; list?: string; item?: string }`                 | -            |
+| `className`    | `string`                                                              | -            |
 
-`UploadFile` is `{ uid: string; name: string; url: string; file?: File }`, where `url` is a data URL. `file` is the original `File` for entries created by picking or dropping a file, so it can be uploaded as is; entries you pass in through `value` or `defaultValue` (for example files uploaded earlier) can leave it out. Files exceeding `maxCount` or that fail to read are surfaced through `onReject` rather than being added.
+`UploadFile` is `{ uid: string; name: string; url: string; file?: File }`, where `url` is the preview source chosen by `preview`. `file` is the original `File` for entries created by picking or dropping a file, so it can be uploaded as is; entries you pass in through `value` or `defaultValue` (for example files uploaded earlier) can leave it out. Files exceeding `maxCount` or that fail to read are surfaced through `onReject` rather than being added.
 
 ```tsx
 <Upload
@@ -44,3 +45,11 @@ import { Upload } from '@jbpark/ui-kit';
   }}
 />
 ```
+
+`preview` decides how `url` is made for a picked or dropped file:
+
+- `'data-url'` (default) reads the file into a base64 data URL. It is a plain string you can store or send, but it is about a third larger than the file and is held in state.
+- `'object-url'` uses `URL.createObjectURL(file)`. It is cheap, but the `blob:` URL only works in this page while the component is mounted: the component revokes it when the entry is removed and on unmount, so do not store it.
+- `false` makes no preview: `url` is `''` and no thumbnail is shown. Use it when you only upload `file`.
+
+An entry whose `url` is `''` (including one you pass in) shows no thumbnail.

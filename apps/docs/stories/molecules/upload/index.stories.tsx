@@ -7,6 +7,7 @@ import {
   expect,
   fireEvent,
   fn,
+  spyOn,
   userEvent,
   waitFor,
   within,
@@ -217,5 +218,93 @@ export const ExposesFile: Story = {
       }),
     );
     await expect(listedNames(canvasElement)).toEqual(['picked.png']);
+  },
+};
+
+const thumbnails = (canvasElement: HTMLElement) =>
+  Array.from(
+    canvasElement.querySelectorAll<HTMLImageElement>(
+      '[data-slot="upload"] img',
+    ),
+    img => img.src,
+  );
+
+export const ObjectUrlPreview: Story = {
+  name: 'Object URL previews are revoked on removal and unmount',
+  render: function Render() {
+    const [isMounted, setIsMounted] = useState(true);
+
+    return (
+      <div className={cn('flex w-96 flex-col gap-2')}>
+        <button type="button" onClick={() => setIsMounted(false)}>
+          Unmount
+        </button>
+        {isMounted && <Upload preview="object-url" />}
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const revoke = spyOn(URL, 'revokeObjectURL');
+
+    try {
+      const input =
+        canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!;
+
+      addBatches(input, [[pngFile('a.png', 8), pngFile('b.png', 8)]]);
+      await waitFor(() =>
+        expect(listedNames(canvasElement)).toEqual(['a.png', 'b.png']),
+      );
+
+      const [urlA, urlB] = thumbnails(canvasElement);
+
+      await expect(urlA).toMatch(/^blob:/);
+      await expect(urlB).toMatch(/^blob:/);
+
+      await userEvent.click(
+        within(canvasElement).getByRole('button', { name: 'Remove a.png' }),
+      );
+      await expect(revoke).toHaveBeenCalledWith(urlA);
+      await expect(revoke).not.toHaveBeenCalledWith(urlB);
+
+      await userEvent.click(
+        within(canvasElement).getByRole('button', { name: 'Unmount' }),
+      );
+      await waitFor(() => expect(revoke).toHaveBeenCalledWith(urlB));
+      await expect(revoke).toHaveBeenCalledTimes(2);
+    } finally {
+      revoke.mockRestore();
+    }
+  },
+};
+
+export const NoPreview: Story = {
+  name: 'preview={false} skips reading the file',
+  args: { preview: false, onChange: fn() },
+  render: props => (
+    <div className={cn('w-96')}>
+      <Upload {...props} />
+    </div>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const read = spyOn(FileReader.prototype, 'readAsDataURL');
+
+    try {
+      const input =
+        canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!;
+      const picked = pngFile('picked.png', 8);
+
+      addBatches(input, [[picked]]);
+      await waitFor(() => expect(args.onChange).toHaveBeenCalledTimes(1));
+
+      const [files] = (args.onChange as ReturnType<typeof fn>).mock.calls[0]!;
+
+      await expect(files[0].file).toBe(picked);
+      await expect(files[0].url).toBe('');
+      await expect(read).not.toHaveBeenCalled();
+      await expect(listedNames(canvasElement)).toEqual(['picked.png']);
+      await expect(thumbnails(canvasElement)).toEqual([]);
+    } finally {
+      read.mockRestore();
+    }
   },
 };
