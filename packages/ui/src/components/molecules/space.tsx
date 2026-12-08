@@ -34,6 +34,14 @@ const sizes: Record<string, number[]> = {
   large: [16, 16],
 };
 
+const toGap = (size: NonNullable<Props['size']>) => {
+  if (typeof size === 'string') {
+    return sizes[size] || [0, 0];
+  }
+
+  return Array.isArray(size) ? size : [size, size];
+};
+
 const aligns: Record<string, string> = {
   start: 'items-start text-start',
   end: 'items-end text-end',
@@ -72,12 +80,7 @@ const Space = ({
   // falls back to `middle` — the same resolution order `Button` uses so a single
   // `<Config componentSize>` sizes both. Numeric/array gaps bypass the token.
   const resolvedSize = size ?? componentSize ?? 'middle';
-  const [x, y] =
-    typeof resolvedSize === 'string'
-      ? sizes[resolvedSize] || [0, 0]
-      : Array.isArray(resolvedSize)
-        ? resolvedSize
-        : [resolvedSize, resolvedSize];
+  const [x, y] = toGap(resolvedSize);
   const count = Children.count(children);
 
   if (loading) {

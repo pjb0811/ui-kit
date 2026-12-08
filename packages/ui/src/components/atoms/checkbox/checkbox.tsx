@@ -92,11 +92,20 @@ const Checkbox = ({
     { target: iconTriggerRef, enabled: !!icons && !disabled },
   );
 
+  const checkedIcon = checked
+    ? (icons?.checked ?? <SquareCheck />)
+    : (icons?.unchecked ?? <Square />);
+  const stateIcon = indeterminate
+    ? (icons?.indeterminate ?? <SquareMinus />)
+    : checkedIcon;
+
   const renderContent = icons ? (
     <>
       <input
         ref={element => {
-          if (element) element.indeterminate = indeterminate;
+          if (element) {
+            element.indeterminate = indeterminate;
+          }
         }}
         id={id}
         hidden
@@ -126,11 +135,7 @@ const Checkbox = ({
           onChange(!checked);
         }}
       >
-        {indeterminate
-          ? (icons.indeterminate ?? <SquareMinus />)
-          : checked
-            ? (icons.checked ?? <SquareCheck />)
-            : (icons.unchecked ?? <Square />)}
+        {stateIcon}
       </span>
       {children && (
         <label

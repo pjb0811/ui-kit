@@ -108,16 +108,28 @@ const TreeSelect = ({
   visit(nodes, disabled);
 
   const changeOpen = (next: boolean) => {
-    if (disabled && next) return;
-    if (open === undefined) setInternalOpen(next);
-    if (next !== isOpen) onOpenChange?.(next);
+    if (disabled && next) {
+      return;
+    }
+    if (open === undefined) {
+      setInternalOpen(next);
+    }
+    if (next !== isOpen) {
+      onOpenChange?.(next);
+    }
   };
   const select = (next: string | null) => {
     const entry = next === null ? null : entries.get(next);
 
-    if (disabled || (next !== null && (!entry || entry.isDisabled))) return;
-    if (value === undefined) setInternalValue(next);
-    if (next !== selected) onChange?.(next, entry?.node ?? null);
+    if (disabled || (next !== null && (!entry || entry.isDisabled))) {
+      return;
+    }
+    if (value === undefined) {
+      setInternalValue(next);
+    }
+    if (next !== selected) {
+      onChange?.(next, entry?.node ?? null);
+    }
 
     changeOpen(false);
   };
@@ -202,7 +214,9 @@ const TreeSelect = ({
               onSelect={keys => select(keys[0] ?? null)}
               expandedKeys={expanded}
               onExpand={keys => {
-                if (expandedKeys === undefined) setInternalExpanded(keys);
+                if (expandedKeys === undefined) {
+                  setInternalExpanded(keys);
+                }
                 onExpand?.(keys);
               }}
               emptyText={emptyText}

@@ -209,7 +209,7 @@ const Table = <T,>({
             </tr>
           </thead>
           <tbody data-slot="table-body" className={classNames?.body}>
-            {loading ? (
+            {loading && (
               <tr>
                 <td
                   colSpan={Math.max(columns.length, 1)}
@@ -218,7 +218,8 @@ const Table = <T,>({
                   <Skeleton count={3} className="py-2" />
                 </td>
               </tr>
-            ) : visibleData.length === 0 ? (
+            )}
+            {!loading && visibleData.length === 0 && (
               <tr>
                 <td
                   colSpan={Math.max(columns.length, 1)}
@@ -227,7 +228,8 @@ const Table = <T,>({
                   {empty ?? <Empty />}
                 </td>
               </tr>
-            ) : (
+            )}
+            {!loading &&
               visibleData.map((record, index) => (
                 <tr
                   key={rowKey?.(record, index) ?? index}
@@ -245,6 +247,7 @@ const Table = <T,>({
                       column.dataIndex === undefined
                         ? undefined
                         : record[column.dataIndex];
+                    const text = value == null ? null : String(value);
 
                     return (
                       <td
@@ -260,17 +263,12 @@ const Table = <T,>({
                           //
                         )}
                       >
-                        {column.render
-                          ? column.render(record, index)
-                          : value == null
-                            ? null
-                            : String(value)}
+                        {column.render ? column.render(record, index) : text}
                       </td>
                     );
                   })}
                 </tr>
-              ))
-            )}
+              ))}
           </tbody>
         </table>
       </div>

@@ -149,11 +149,12 @@ const deriveChecks = (
     const enabled = children.filter(
       child => !byKey.get(child.node.key)?.isDisabled,
     );
-    const isChecked = entry.isDisabled
-      ? keys.has(node.key)
-      : enabled.length
-        ? enabled.every(child => child.state.isChecked)
-        : isInherited || keys.has(node.key);
+    // A disabled node keeps its own key; an enabled one follows its enabled
+    // children, or inherits when it has none.
+    const followsChildren = enabled.length
+      ? enabled.every(child => child.state.isChecked)
+      : isInherited || keys.has(node.key);
+    const isChecked = entry.isDisabled ? keys.has(node.key) : followsChildren;
     const isMixed =
       !entry.isDisabled &&
       !isChecked &&
@@ -422,18 +423,29 @@ const Tree = ({
     const top = index * itemHeight;
     const bottom = top + itemHeight;
     const viewport = element.clientHeight;
-    const next =
-      align === 'start'
-        ? top
-        : align === 'end'
-          ? bottom - viewport
-          : align === 'center'
-            ? top - (viewport - itemHeight) / 2
-            : top < element.scrollTop
-              ? top
-              : bottom > element.scrollTop + viewport
-                ? bottom - viewport
-                : element.scrollTop;
+    const getNext = () => {
+      if (align === 'start') {
+        return top;
+      }
+
+      if (align === 'end') {
+        return bottom - viewport;
+      }
+
+      if (align === 'center') {
+        return top - (viewport - itemHeight) / 2;
+      }
+
+      // `auto` scrolls only as far as it takes to bring the row into view.
+      if (top < element.scrollTop) {
+        return top;
+      }
+
+      return bottom > element.scrollTop + viewport
+        ? bottom - viewport
+        : element.scrollTop;
+    };
+    const next = getNext();
 
     element.scrollTop = Math.max(0, next);
     setScrollTop(element.scrollTop);
@@ -601,6 +613,10 @@ const Tree = ({
     const isFailed = status === 'error';
     const state = checks.get(node.key);
     const statusId = `${id}-status-${entry.index}`;
+    const checkedState = state?.isMixed ? 'mixed' : state?.isChecked;
+    const collapsedIcon =
+      (dir ?? direction) === 'rtl' ? <ChevronLeft /> : <ChevronRight />;
+    const expandIcon = isExpanded ? <ChevronDown /> : collapsedIcon;
 
     return (
       <li
@@ -621,13 +637,7 @@ const Tree = ({
         aria-setsize={entry.setSize}
         aria-expanded={entry.isBranch ? isExpanded : undefined}
         aria-selected={selectedSet.has(node.key)}
-        aria-checked={
-          checkable && state
-            ? state.isMixed
-              ? 'mixed'
-              : state.isChecked
-            : undefined
-        }
+        aria-checked={checkable ? checkedState : undefined}
         aria-disabled={entry.isDisabled || undefined}
         aria-busy={isPending || undefined}
         aria-describedby={isPending || isFailed ? statusId : undefined}
@@ -780,15 +790,7 @@ const Tree = ({
                 expand(entry);
               }}
             >
-              {isPending ? (
-                <Loader2 className="animate-spin" />
-              ) : isExpanded ? (
-                <ChevronDown />
-              ) : (dir ?? direction) === 'rtl' ? (
-                <ChevronLeft />
-              ) : (
-                <ChevronRight />
-              )}
+              {isPending ? <Loader2 className="animate-spin" /> : expandIcon}
             </Button>
           ) : (
             <span aria-hidden="true" className="size-5 shrink-0" />

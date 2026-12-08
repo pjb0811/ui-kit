@@ -103,13 +103,18 @@ const Transfer = ({
   const select = (index: number, keys: string[], checked: boolean) => {
     setSelections(current =>
       current.map((selection, panel) => {
-        if (panel !== index) return selection;
+        if (panel !== index) {
+          return selection;
+        }
 
         const next = new Set(selection);
 
         for (const key of keys) {
-          if (checked) next.add(key);
-          else next.delete(key);
+          if (checked) {
+            next.add(key);
+          } else {
+            next.delete(key);
+          }
         }
 
         return next;
@@ -120,14 +125,19 @@ const Transfer = ({
   const move = (index: number) => {
     const selected = panels[index]?.selected ?? [];
 
-    if (disabled || !selected.length) return;
+    if (disabled || !selected.length) {
+      return;
+    }
 
     const moved = new Set(selected.map(item => item.key));
     const next = new Set(targetKeys);
 
     for (const key of moved) {
-      if (index === 0) next.add(key);
-      else next.delete(key);
+      if (index === 0) {
+        next.add(key);
+      } else {
+        next.delete(key);
+      }
     }
 
     onChange?.([...next]);
