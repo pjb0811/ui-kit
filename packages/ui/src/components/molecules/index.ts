@@ -17,7 +17,12 @@ export type { Props as BreadcrumbProps } from './breadcrumb';
 export { default as Collapse } from './collapse';
 export type { Props as CollapseProps } from './collapse';
 export { default as Dropdown } from './dropdown';
-export type { Props as DropdownProps } from './dropdown';
+export type {
+  Props as DropdownProps,
+  Item as DropdownItem,
+  ClickInfo as DropdownClickInfo,
+  MenuOptions as DropdownMenuOptions,
+} from './dropdown';
 export { default as Marquees } from './marquees';
 export type { Props as MarqueesProps } from './marquees';
 export { default as Menu } from './menu';

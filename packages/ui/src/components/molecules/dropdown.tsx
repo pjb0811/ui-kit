@@ -1,156 +1,174 @@
 'use client';
 
-import { useId, useRef } from 'react';
+import {
+  type ReactElement,
+  type ReactNode,
+  type SyntheticEvent,
+  isValidElement,
+} from 'react';
 
-import { useControllableState, useKeyPress } from '@jbpark/use-hooks';
-import { AnimatePresence, motion } from 'motion/react';
+import { DirectionProvider } from '@base-ui/react/direction-provider';
+import { Menu as BaseMenu } from '@base-ui/react/menu';
+import { ChevronRight } from 'lucide-react';
 
+import { useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { OVERLAY_LAYER } from '../../lib/z-layers';
-import Menu, { MenuProps } from './menu';
+import Button from '../atoms/button';
 
-type ChangeEventHandler = (open: boolean) => void;
-
-export interface Props extends React.ComponentPropsWithoutRef<'div'> {
-  open?: boolean;
-  trigger?: 'hover' | 'click';
-  menu?: MenuProps;
-  onOpenChange?: ChangeEventHandler;
+export interface Item {
+  key: React.Key;
+  label: ReactNode;
+  disabled?: boolean;
+  /** Opens as a submenu. An item with children is not reported to `onClick`. */
+  children?: Item[];
 }
+
+export interface ClickInfo {
+  key: React.Key;
+  /** Keys from the top-level item down to the clicked one. */
+  keyPath: React.Key[];
+  item: Item;
+  domEvent: SyntheticEvent;
+}
+
+export interface MenuOptions {
+  items?: Item[];
+  onClick?: (info: ClickInfo) => void;
+}
+
+export interface Props {
+  /**
+   * The trigger. An element is rendered as the trigger itself and must accept
+   * a ref; anything else, such as a string, is wrapped in a `Button`.
+   */
+  children: ReactNode;
+  menu?: MenuOptions;
+  trigger?: 'hover' | 'click';
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  disabled?: boolean;
+  classNames?: {
+    popup?: string;
+    item?: string;
+  };
+}
+
+const POPUP_CLASS_NAME = `max-h-[var(--available-height)]
+max-w-[var(--available-width)] min-w-40 overflow-auto rounded-md border
+border-border bg-popover p-1 text-popover-foreground shadow-md outline-none`;
+
+const ITEM_CLASS_NAME = `flex cursor-default items-center gap-2 rounded-sm
+px-3 py-2 text-sm break-words outline-none data-disabled:opacity-50
+data-highlighted:bg-accent data-highlighted:text-accent-foreground
+data-popup-open:bg-accent`;
 
 const Dropdown = ({
   children,
   menu,
   trigger = 'hover',
-  open: _open,
-  onOpenChange: _onOpenChange = () => {},
-  className,
-  onMouseEnter,
-  onMouseLeave,
-  ...props
+  open,
+  defaultOpen,
+  onOpenChange,
+  disabled = false,
+  classNames,
 }: Props) => {
-  const [open, onOpenChange] = useControllableState<boolean>({
-    value: _open,
-    defaultValue: false,
-    onChange: _onOpenChange,
-  });
+  const { getContainer, direction } = useConfig();
 
-  const isClickTrigger = trigger === 'click';
-  const menuId = useId();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLDivElement>(null);
+  const triggerElement: ReactElement = isValidElement(children) ? (
+    children
+  ) : (
+    <Button>{children}</Button>
+  );
+  const isNativeButton =
+    typeof triggerElement.type !== 'string' || triggerElement.type === 'button';
 
-  const closeToTrigger = () => {
-    onOpenChange(false);
-    // The focused item unmounts with the menu, so focus returns to the trigger.
-    triggerRef.current?.focus();
-  };
-
-  // Registered on the container, so Escape also closes from inside the menu.
-  // An item with an open submenu stops the event to close only that submenu.
-  useKeyPress('esc', closeToTrigger, { target: containerRef, enabled: open });
-
-  useKeyPress(
-    ['Enter', 'space'],
-    event => {
-      event.preventDefault();
-      onOpenChange(!open);
-    },
-    { target: triggerRef, enabled: isClickTrigger },
+  const renderPopup = (
+    items: Item[],
+    parentPath: React.Key[],
+    isSubmenu: boolean,
+  ) => (
+    <BaseMenu.Portal container={getContainer()}>
+      <BaseMenu.Positioner
+        side={isSubmenu ? 'inline-end' : 'bottom'}
+        align="start"
+        sideOffset={4}
+        className={OVERLAY_LAYER}
+      >
+        <BaseMenu.Popup
+          data-slot="dropdown-popup"
+          className={cn(
+            POPUP_CLASS_NAME,
+            classNames?.popup,
+            //
+          )}
+        >
+          {items.map(item => renderItem(item, parentPath))}
+        </BaseMenu.Popup>
+      </BaseMenu.Positioner>
+    </BaseMenu.Portal>
   );
 
-  return (
-    <div
-      {...props}
-      ref={containerRef}
-      className={cn(
-        'relative',
-        'inline-block cursor-pointer',
-        className,
-        //
-      )}
-      onMouseEnter={event => {
-        onMouseEnter?.(event);
-        if (isClickTrigger) {
-          return;
-        }
-        onOpenChange(true);
-      }}
-      onMouseLeave={event => {
-        onMouseLeave?.(event);
-        if (isClickTrigger) {
-          return;
-        }
-        onOpenChange(false);
-      }}
-    >
-      <div
-        ref={triggerRef}
-        role={isClickTrigger ? 'button' : undefined}
-        tabIndex={isClickTrigger ? 0 : undefined}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-controls={open ? menuId : undefined}
-        onClick={() => {
-          if (!isClickTrigger) {
-            return;
-          }
-          onOpenChange(!open);
-        }}
-        onFocus={() => {
-          if (isClickTrigger) {
-            return;
-          }
-          onOpenChange(true);
-        }}
-        onBlur={e => {
-          // Without this check, moving focus from the trigger into the
-          // menu itself (e.g. via Tab) closed the dropdown before the
-          // user could ever reach it — the mouse path avoided the same
-          // bug only by way of onMouseDown's preventDefault below, which
-          // does nothing for keyboard focus. Mirrors the containment
-          // check menu/item/item.tsx already uses for the same reason.
-          if (!containerRef.current?.contains(e.relatedTarget as Node)) {
-            onOpenChange(false);
-          }
+  const renderItem = (item: Item, parentPath: React.Key[]) => {
+    const keyPath: React.Key[] = [...parentPath, item.key];
+    const itemClassName = cn(
+      ITEM_CLASS_NAME,
+      classNames?.item,
+      //
+    );
+
+    if (item.children?.length) {
+      return (
+        <BaseMenu.SubmenuRoot key={item.key}>
+          <BaseMenu.SubmenuTrigger
+            disabled={item.disabled}
+            className={itemClassName}
+          >
+            <span className="flex-1">{item.label}</span>
+            <ChevronRight aria-hidden className="size-4 rtl:rotate-180" />
+          </BaseMenu.SubmenuTrigger>
+          {renderPopup(item.children, keyPath, true)}
+        </BaseMenu.SubmenuRoot>
+      );
+    }
+
+    return (
+      <BaseMenu.Item
+        key={item.key}
+        disabled={item.disabled}
+        className={itemClassName}
+        onClick={domEvent => {
+          menu?.onClick?.({ key: item.key, keyPath, item, domEvent });
         }}
       >
-        {children}
-      </div>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            className={cn(
-              'absolute top-full pt-2',
-              OVERLAY_LAYER,
-              //
-            )}
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.1 }}
-          >
-            <Menu
-              {...menu}
-              id={menuId}
-              onClick={params => {
-                menu?.onClick?.(params);
+        {item.label}
+      </BaseMenu.Item>
+    );
+  };
 
-                // A leaf item is a choice; an item with children opens its
-                // submenu. A hover dropdown closes when the pointer leaves.
-                if (isClickTrigger && !params.item.children?.length) {
-                  closeToTrigger();
-                }
-              }}
-              onMouseDown={e => {
-                e.preventDefault();
-              }}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+  return (
+    <DirectionProvider direction={direction}>
+      <BaseMenu.Root
+        // A dropdown leaves the page scrollable and clickable while open.
+        modal={false}
+        open={open}
+        defaultOpen={defaultOpen}
+        disabled={disabled}
+        onOpenChange={next => onOpenChange?.(next)}
+      >
+        {/* Deliberately no `data-slot` here: Base UI merges the trigger's own
+            props over the rendered element's, so a `data-slot` set here
+            replaces the child's (a `Button` would lose `data-slot="button"`). */}
+        <BaseMenu.Trigger
+          render={triggerElement}
+          nativeButton={isNativeButton}
+          openOnHover={trigger === 'hover'}
+        />
+        {renderPopup(menu?.items ?? [], [], false)}
+      </BaseMenu.Root>
+    </DirectionProvider>
   );
 };
 

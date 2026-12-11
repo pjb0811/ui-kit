@@ -7,7 +7,7 @@ import DropdownDemo from '../../../src/demo/dropdown-demo';
 
 # Dropdown
 
-Wraps a trigger element and reveals a floating `Menu` on hover or click. Pass the trigger as `children` and the menu via the `menu` prop (its `items` support nested submenus).
+Opens a menu of actions from a trigger, on hover or click. Pass the trigger as `children` and the items through `menu`. Items with `children` open as submenus.
 
 ```tsx
 import { Button, Dropdown } from '@jbpark/ui-kit';
@@ -19,6 +19,7 @@ import { Button, Dropdown } from '@jbpark/ui-kit';
       { key: 'edit', label: 'Edit' },
       { key: 'delete', label: 'Delete' },
     ],
+    onClick: ({ key }) => console.log(key),
   }}
 >
   <Button>Menu</Button>
@@ -29,24 +30,40 @@ import { Button, Dropdown } from '@jbpark/ui-kit';
 
 ## Props
 
-| Prop           | Type                        | Default   |
-| -------------- | --------------------------- | --------- |
-| `trigger`      | `'hover' \| 'click'`        | `'hover'` |
-| `menu`         | `MenuProps`                 | -         |
-| `open`         | `boolean` (controlled)      | -         |
-| `onOpenChange` | `(open: boolean) => void`   | -         |
-| `className`    | `string`                    | -         |
-| `children`     | `ReactNode` (the trigger)   | -         |
+| Prop           | Type                                | Default   |
+| -------------- | ----------------------------------- | --------- |
+| `children`     | `ReactNode` (the trigger)           | -         |
+| `menu`         | `{ items?; onClick? }`              | -         |
+| `trigger`      | `'hover' \| 'click'`                | `'hover'` |
+| `open`         | `boolean` (controlled)              | -         |
+| `defaultOpen`  | `boolean`                           | -         |
+| `onOpenChange` | `(open: boolean) => void`           | -         |
+| `disabled`     | `boolean`                           | `false`   |
+| `classNames`   | `{ popup?: string; item?: string }` | -         |
 
-`Dropdown` also accepts the rest of `React.ComponentProps<'div'>`. Provide `open` together with `onOpenChange` for controlled usage.
+### `menu`
 
-### `menu` (`MenuProps`)
+| Field     | Type                                | Notes                                                       |
+| --------- | ----------------------------------- | ----------------------------------------------------------- |
+| `items`   | `DropdownItem[]`                    | `{ key, label, disabled?, children? }`                      |
+| `onClick` | `(info: DropdownClickInfo) => void` | `{ key, keyPath, item, domEvent }`; `keyPath` is root first |
 
-| Field       | Type                                              | Notes                          |
-| ----------- | ------------------------------------------------- | ------------------------------ |
-| `items`     | `MenuItem[]`                                      | `{ key, label, children? }`    |
-| `onClick`   | `(params) => void`                                | `params.key` / `keyPath` / `item` |
-| `mode`      | `'horizontal' \| 'vertical' \| 'inline'`          | -                              |
-| `classNames`| `{ rootItem?; subMenu?; item?; label? }`          | -                              |
+`onClick` is called for items without `children`. An item with `children` opens its submenu instead.
 
-The `menu` prop is forwarded directly to the underlying `Menu` component, so any `MenuProps` are accepted — see [Menu](./menu) for the full API.
+## Trigger
+
+The child element becomes the trigger itself: it receives the menu's `aria-*` attributes and event handlers, so it has to accept a ref and spread props (`Button` does). Anything else, such as a string, is wrapped in a `Button`. There is no wrapper element around the trigger.
+
+With `trigger="hover"` the menu opens after a short hover delay. Focus alone does not open it; keyboard users open it with Enter or Space.
+
+## Accessibility
+
+Built on Base UI's [Menu](https://base-ui.com/react/components/menu). The popup is rendered in a portal and repositions near the viewport edges, so an ancestor with `overflow: hidden` does not clip it. Arrow keys move between items, ArrowRight (ArrowLeft in RTL) opens a submenu, typing a letter jumps to a matching item, and Escape closes one level at a time and returns focus to its trigger. The page stays scrollable and clickable while the menu is open.
+
+## Migrating from 10.x
+
+- `menu` accepts only `items` and `onClick`. The other `Menu` props it used to forward (`mode`, `selectedKeys`, `defaultSelectedKeys`, `onSelect`, `offset`, `inlineOffset`, `classNames`, `styles`, and `ul` attributes) are gone. Style the popup and items with `classNames`.
+- Items are `DropdownItem` (`{ key, label, disabled?, children? }`). The `type` and `path` fields of `MenuItem` are not accepted; Dropdown never used them.
+- `Dropdown` no longer renders a container `div`, and no longer accepts `div` props such as `className` or `onMouseEnter`. Put them on the trigger element.
+- With `trigger="click"`, a non-button child such as `<span>` is still the trigger, but it is no longer wrapped in a focusable `role="button"` element.
+- With `trigger="hover"`, focusing the trigger no longer opens the menu, and opening waits for a short hover delay.
