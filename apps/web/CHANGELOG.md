@@ -1,5 +1,17 @@
 # web
 
+## 1.5.16
+
+### Patch Changes
+
+- Updated dependencies [044a34a]
+- Updated dependencies [1005baa]
+- Updated dependencies [6f60f0e]
+- Updated dependencies [50da1c3]
+- Updated dependencies [fd16ee4]
+- Updated dependencies [1c42fcc]
+  - @repo/ui@10.8.0
+
 ## 1.5.15
 
 ### Patch Changes

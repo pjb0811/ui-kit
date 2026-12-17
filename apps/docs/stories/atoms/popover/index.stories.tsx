@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button, Config, DatePicker, Popover } from '@repo/ui';
 import { cn } from '@repo/ui/utils';
@@ -90,6 +91,78 @@ export const Disabled: Story = {
   args: {
     ...Default.args,
     children: <Button disabled>Disabled trigger</Button>,
+  },
+};
+
+const popupCount = () =>
+  document.body.querySelectorAll('[data-slot="popover-content"]').length;
+
+export const DisabledProp: Story = {
+  name: 'Disabled prop keeps it closed',
+  args: {
+    ...Default.args,
+    disabled: true,
+    onOpenChange: fn(),
+    children: <Button>Disabled popover</Button>,
+  },
+  play: async ({ args, canvasElement }) => {
+    const trigger = within(canvasElement).getByRole('button');
+
+    await userEvent.click(trigger, { pointerEventsCheck: 0 });
+    await expect(popupCount()).toBe(0);
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(args.onOpenChange).not.toHaveBeenCalled();
+  },
+};
+
+export const DisabledNonButtonKeyboard: Story = {
+  name: 'Disabled non-button trigger ignores Enter',
+  args: {
+    ...Default.args,
+    disabled: true,
+    onOpenChange: fn(),
+    children: <span>Disabled span</span>,
+  },
+  play: async ({ args, canvasElement }) => {
+    within(canvasElement).getByText('Disabled span').focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(popupCount()).toBe(0);
+    await expect(args.onOpenChange).not.toHaveBeenCalled();
+  },
+};
+
+export const DisabledControlledOpen: Story = {
+  name: 'Disabled overrides a controlled open',
+  args: { ...Default.args, disabled: true, open: true },
+  play: async () => {
+    await expect(popupCount()).toBe(0);
+  },
+};
+
+export const DisablingCloses: Story = {
+  name: 'Disabling an open popover closes it',
+  render: function Render() {
+    const [disabled, setDisabled] = useState(false);
+
+    return (
+      <Popover
+        content="Content"
+        disabled={disabled}
+        // Disables without a press outside, which would close it anyway.
+        onOpenChange={open => {
+          if (open) {
+            setTimeout(() => setDisabled(true), 300);
+          }
+        }}
+      >
+        <Button>Open</Button>
+      </Popover>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button'));
+    await waitFor(() => expect(popupCount()).toBe(1));
+    await waitFor(() => expect(popupCount()).toBe(0));
   },
 };
 

@@ -25,6 +25,10 @@ const nextUid = () => (uidCounter += 1);
 export interface UploadFile {
   uid: string;
   name: string;
+  /**
+   * The preview source: a data URL or a `blob:` URL depending on `preview`,
+   * or `''` when `preview` is `false`.
+   */
   url: string;
   /**
    * The picked or dropped file, for uploading it. Absent on entries the
@@ -40,6 +44,13 @@ export interface Props {
   accept?: string;
   maxCount?: number;
   disabled?: boolean;
+  /**
+   * How `url` is made for a picked or dropped file. `'data-url'` reads the
+   * file into a base64 string, `'object-url'` makes a `blob:` URL that the
+   * component revokes when the entry is removed and on unmount, and `false`
+   * makes none and shows no thumbnail.
+   */
+  preview?: 'data-url' | 'object-url' | false;
   className?: string;
   classNames?: {
     dropzone?: string;
@@ -55,8 +66,10 @@ export interface Props {
 }
 
 const isImage = (file: UploadFile) =>
-  /^data:image\//.test(file.url) ||
-  /\.(png|jpe?g|gif|webp|svg)$/i.test(file.name);
+  file.url !== '' &&
+  (/^data:image\//.test(file.url) ||
+    !!file.file?.type.startsWith('image/') ||
+    /\.(png|jpe?g|gif|webp|svg)$/i.test(file.name));
 
 const Upload = ({
   defaultValue = [],
@@ -65,6 +78,7 @@ const Upload = ({
   accept = 'image/*',
   maxCount,
   disabled,
+  preview = 'data-url',
   className,
   classNames,
   onChange: _onChange = () => {},
@@ -86,6 +100,30 @@ const Upload = ({
   // Each batch commits after the batches added before it, so the list keeps
   // the order files were added in even when a later read finishes first.
   const commitQueue = useRef<Promise<void>>(Promise.resolve());
+  // `blob:` URLs this component created and has not revoked yet.
+  const objectUrls = useRef(new Set<string>());
+
+  const makeUrl = async (file: File) => {
+    if (preview === false) {
+      return '';
+    }
+
+    if (preview === 'object-url') {
+      const url = URL.createObjectURL(file);
+
+      objectUrls.current.add(url);
+
+      return url;
+    }
+
+    return readAsDataUrl(file);
+  };
+
+  const revokeUrl = (url: string) => {
+    if (objectUrls.current.delete(url)) {
+      URL.revokeObjectURL(url);
+    }
+  };
 
   const commitFiles = (next: UploadFile[]) => {
     // The effect below refreshes the ref only after the next commit, and
@@ -122,7 +160,7 @@ const Upload = ({
             // uid-based filter delete both copies at once.
             uid: `${file.name}-${file.lastModified}-${file.size}-${nextUid()}`,
             name: file.name,
-            url: await readAsDataUrl(file),
+            url: await makeUrl(file),
             file,
           };
         } catch {
@@ -148,7 +186,13 @@ const Upload = ({
   };
 
   const removeFile = (uid: string) => {
+    const removed = filesRef.current.find(file => file.uid === uid);
+
     commitFiles(filesRef.current.filter(file => file.uid !== uid));
+
+    if (removed) {
+      revokeUrl(removed.url);
+    }
   };
 
   // Runs after every commit, so a controlled `value` the caller kept
@@ -156,6 +200,15 @@ const Upload = ({
   useEffect(() => {
     filesRef.current = files;
   });
+
+  useEffect(() => {
+    const urls = objectUrls.current;
+
+    return () => {
+      urls.forEach(url => URL.revokeObjectURL(url));
+      urls.clear();
+    };
+  }, []);
 
   const { dropRef, isDragging } = useFileDrop<HTMLLabelElement>({
     accept,

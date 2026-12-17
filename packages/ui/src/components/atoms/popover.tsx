@@ -43,6 +43,8 @@ export interface Props extends Omit<
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Keeps the popover closed, even with a controlled `open`, and closes one that is open. */
+  disabled?: boolean;
 }
 
 type Side = 'top' | 'bottom' | 'left' | 'right';
@@ -73,6 +75,7 @@ const Popover = ({
   open: _open,
   defaultOpen,
   onOpenChange,
+  disabled = false,
   ...props
 }: Props) => {
   const [open, setOpen] = useControllableState<boolean>({
@@ -86,13 +89,23 @@ const Popover = ({
   const trigger = Children.only(children) as ReactElement;
 
   return (
-    <CorePopover open={open} onOpenChange={setOpen}>
+    <CorePopover
+      // Disabled wins over every way of opening (pointer, keyboard, a
+      // controlled `open`) and does not report the attempt.
+      open={disabled ? false : open}
+      onOpenChange={next => {
+        if (!disabled) {
+          setOpen(next);
+        }
+      }}
+    >
       {/* Deliberately no `data-slot` here: Base UI merges the trigger's own
           props over the rendered element's, so a `data-slot` set here replaces
           the child's. A `Button` trigger would lose `data-slot="button"` and
           with it every `--btn-*` token rule in globals.css. */}
       <PopoverTrigger
         render={trigger}
+        disabled={disabled}
         nativeButton={
           nativeButton ??
           (typeof trigger.type !== 'string' || trigger.type === 'button')

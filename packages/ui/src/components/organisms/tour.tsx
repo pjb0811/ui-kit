@@ -222,7 +222,9 @@ const Tour = ({
             return;
           }
 
-          if (!next) close();
+          if (!next) {
+            close();
+          }
         }}
       >
         <popover.PopoverPortal container={getContainer()}>

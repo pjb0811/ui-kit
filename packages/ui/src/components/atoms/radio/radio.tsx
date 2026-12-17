@@ -105,6 +105,18 @@ const Radio = ({
     </Field>
   );
 
+  const renderBaseField = grouped ? (
+    renderField
+  ) : (
+    <Core
+      name={name}
+      value={checked ? itemValue : ''}
+      onValueChange={() => onChange(true)}
+    >
+      {renderField}
+    </Core>
+  );
+
   const renderContent = icons ? (
     <>
       <input
@@ -143,16 +155,8 @@ const Radio = ({
         </label>
       )}
     </>
-  ) : grouped ? (
-    renderField
   ) : (
-    <Core
-      name={name}
-      value={checked ? itemValue : ''}
-      onValueChange={() => onChange(true)}
-    >
-      {renderField}
-    </Core>
+    renderBaseField
   );
 
   return (

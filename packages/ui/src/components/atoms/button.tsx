@@ -290,15 +290,13 @@ const Button = ({
   const colored = computedColor !== 'default';
   const isLoading = !!loading;
 
-  const displayIcon = loading ? (
+  const loadingIcon =
     typeof loading === 'object' ? (
       loading.icon
     ) : (
       <LoaderCircle className="animate-spin" />
-    )
-  ) : (
-    icon
-  );
+    );
+  const displayIcon = loading ? loadingIcon : icon;
 
   return (
     <Core

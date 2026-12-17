@@ -107,9 +107,7 @@ const AutoComplete = ({
         filter={
           filterOption === false
             ? null
-            : filterOption
-              ? (option, query) => filterOption(query, option)
-              : undefined
+            : filterOption && ((option, query) => filterOption(query, option))
         }
         disabled={disabled}
         readOnly={readOnly}
@@ -181,7 +179,9 @@ const AutoComplete = ({
                 value={option}
                 disabled={option.disabled}
                 onClick={() => {
-                  if (!disabled && !readOnly) onSelect?.(option.value, option);
+                  if (!disabled && !readOnly) {
+                    onSelect?.(option.value, option);
+                  }
                 }}
                 className={cn(
                   `cursor-default rounded-sm px-2 py-1.5 text-sm
