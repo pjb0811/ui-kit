@@ -1,5 +1,24 @@
 # @repo/ui
 
+## 11.0.0
+
+### Major Changes
+
+- 6baa903: Dropdown: rebuild on Base UI's Menu. The child element is now the trigger itself (no wrapper and no second tab stop), the popup renders in a portal and repositions near viewport edges, and submenus, typeahead and Escape are handled by Base UI.
+
+  Breaking changes:
+
+  - `menu` accepts only `items` (`{ key, label, disabled?, children? }`) and `onClick`. The other `Menu` props it forwarded (`mode`, `selectedKeys`, `defaultSelectedKeys`, `onSelect`, `offset`, `inlineOffset`, `classNames`, `styles`, `ul` attributes) are removed.
+  - The container `div` is gone, and with it the `div` props (`className`, `onMouseEnter`, ...). Put them on the trigger element.
+  - `trigger="hover"` opens after a short hover delay and no longer opens on focus.
+
+  New: `defaultOpen`, `disabled`, `classNames` (`popup`, `item`), and the `DropdownItem`, `DropdownClickInfo` and `DropdownMenuOptions` types.
+
+### Minor Changes
+
+- bc1146b: Rate: read the default group label, star labels and status text from the `Config` locale. New `Rate.label`, `Rate.item`, `Rate.empty` and `Rate.value` locale keys (`{score}` and `{total}` placeholders); `koKR` includes them. `aria-label`, `getItemLabel` and `getValueText` still override them, and the English text is unchanged.
+- b5d3d02: Steps: read the screen-reader status of each step (`Completed`, `Current step`, `Upcoming`, `Error`) from the `Config` locale. New `Steps.complete`, `Steps.current`, `Steps.upcoming` and `Steps.error` locale keys; `koKR` reads `완료`, `현재 단계`, `예정`, `오류`. The English text is unchanged.
+
 ## 10.8.0
 
 ### Minor Changes
