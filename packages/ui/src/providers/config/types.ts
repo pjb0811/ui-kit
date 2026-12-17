@@ -132,6 +132,15 @@ export interface Locale {
     go?: string;
   };
   Popconfirm?: { confirm?: string; error?: string };
+  Rate?: {
+    label?: string;
+    /** A star's label. `{score}` and `{total}` are star counts. */
+    item?: string;
+    /** The status text with no rating. */
+    empty?: string;
+    /** The status text. `{score}` and `{total}` are star counts. */
+    value?: string;
+  };
   RichTextEditor?: {
     placeholder?: string;
     link?: string;

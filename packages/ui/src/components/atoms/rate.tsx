@@ -15,6 +15,7 @@ import { Star } from 'lucide-react';
 import { useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
+import { formatLocale, useLocale } from '../../providers/config';
 import Button from './button';
 
 export interface Props extends Omit<
@@ -33,7 +34,9 @@ export interface Props extends Omit<
   readOnly?: boolean;
   name?: string;
   icon?: ReactNode;
+  /** Overrides the locale's `Rate.item`. */
   getItemLabel?: (score: number, count: number) => string;
+  /** Overrides the locale's `Rate.empty` and `Rate.value`. */
   getValueText?: (value: number, count: number) => string;
   classNames?: { item?: string; filledItem?: string; icon?: string };
 }
@@ -48,9 +51,8 @@ const Rate = ({
   readOnly = false,
   name,
   icon,
-  getItemLabel = (score, total) => `${score} of ${total} stars`,
-  getValueText = (score, total) =>
-    score === 0 ? 'No rating' : `${score} of ${total} stars`,
+  getItemLabel,
+  getValueText,
   className,
   classNames,
   dir,
@@ -68,6 +70,22 @@ const Rate = ({
   const { direction } = useConfig();
   const resolvedDirection = dir === 'ltr' || dir === 'rtl' ? dir : direction;
   const statusId = useId();
+  const localeText = useLocale().Rate;
+
+  const itemLabel = (itemScore: number) =>
+    getItemLabel?.(itemScore, total) ??
+    formatLocale(localeText.item, { score: itemScore, total });
+
+  const getStatusText = () => {
+    if (getValueText) {
+      return getValueText(score, total);
+    }
+
+    return score === 0
+      ? localeText.empty
+      : formatLocale(localeText.value, { score, total });
+  };
+  const valueText = getStatusText();
 
   const changeValue = (next: number) => {
     if (disabled || readOnly || next === score) {
@@ -87,7 +105,9 @@ const Rate = ({
         {...props}
         data-slot="rate"
         dir={dir ?? resolvedDirection}
-        aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : 'Rating')}
+        aria-label={
+          ariaLabel ?? (ariaLabelledBy ? undefined : localeText.label)
+        }
         aria-labelledby={ariaLabelledBy}
         aria-describedby={[ariaDescribedBy, statusId].filter(Boolean).join(' ')}
         disabled={disabled}
@@ -111,7 +131,7 @@ const Rate = ({
               nativeButton
               data-slot="rate-item"
               data-filled={isFilled ? '' : undefined}
-              aria-label={getItemLabel(itemScore, total)}
+              aria-label={itemLabel(itemScore)}
               onClick={event => {
                 if (
                   allowClear &&
@@ -158,7 +178,7 @@ const Rate = ({
           className="sr-only"
           aria-live="polite"
         >
-          {getValueText(score, total)}
+          {valueText}
         </span>
       </RadioGroup>
     </DirectionProvider>

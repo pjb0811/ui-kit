@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { Heart } from 'lucide-react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
-import { Config, Rate } from '@repo/ui';
+import { Config, Rate, koKR } from '@repo/ui';
 
 const meta: Meta<typeof Rate> = {
   title: 'Data Entry/Rate',
@@ -83,6 +83,52 @@ export const Localized: Story = {
     getItemLabel: (value, count) => `${count}점 중 ${value}점`,
     getValueText: (value, count) =>
       value === 0 ? '선택한 평점 없음' : `${count}점 중 ${value}점`,
+  },
+};
+export const LocaleText: Story = {
+  name: 'Default text follows the locale; props still win',
+  render: () => (
+    <Config locale={koKR}>
+      <Rate data-testid="korean" defaultValue={0} />
+      <Config locale={{ Rate: { empty: '아직 평점 없음' } }}>
+        <Rate data-testid="partial" defaultValue={0} />
+      </Config>
+      <Rate
+        data-testid="props"
+        aria-label="Score"
+        defaultValue={2}
+        getItemLabel={score => `Score ${score}`}
+        getValueText={score => `Picked ${score}`}
+      />
+    </Config>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const status = (id: string) =>
+      canvas.getByTestId(id).querySelector('[data-slot="rate-status"]');
+
+    const korean = canvas.getByTestId('korean');
+
+    await expect(korean).toHaveAttribute('aria-label', '평점');
+    await expect(
+      within(korean).getByRole('radio', { name: '별 5개 중 3개' }),
+    ).toBeInTheDocument();
+    await expect(status('korean')).toHaveTextContent('평점 없음');
+
+    await userEvent.click(
+      within(korean).getByRole('radio', { name: '별 5개 중 3개' }),
+    );
+    await expect(status('korean')).toHaveTextContent('별 5개 중 3개');
+
+    await expect(status('partial')).toHaveTextContent('아직 평점 없음');
+
+    const props = canvas.getByTestId('props');
+
+    await expect(props).toHaveAttribute('aria-label', 'Score');
+    await expect(
+      within(props).getByRole('radio', { name: 'Score 4' }),
+    ).toBeInTheDocument();
+    await expect(status('props')).toHaveTextContent('Picked 2');
   },
 };
 export const FormValue: Story = {

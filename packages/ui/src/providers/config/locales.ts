@@ -48,6 +48,12 @@ export const enUS: ResolvedLocale = {
     confirm: 'Confirm',
     error: 'Unable to complete the action. Please try again.',
   },
+  Rate: {
+    label: 'Rating',
+    item: '{score} of {total} stars',
+    empty: 'No rating',
+    value: '{score} of {total} stars',
+  },
   RichTextEditor: {
     placeholder: 'Enter text...',
     link: 'Link',
@@ -144,6 +150,12 @@ export const koKR: ResolvedLocale = {
   Popconfirm: {
     confirm: '확인',
     error: '작업을 완료하지 못했습니다. 다시 시도해 주세요.',
+  },
+  Rate: {
+    label: '평점',
+    item: '별 {total}개 중 {score}개',
+    empty: '평점 없음',
+    value: '별 {total}개 중 {score}개',
   },
   RichTextEditor: {
     placeholder: '내용을 입력하세요...',
