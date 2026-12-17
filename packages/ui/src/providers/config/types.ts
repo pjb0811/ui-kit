@@ -155,7 +155,14 @@ export interface Locale {
     apply?: string;
   };
   Select?: { placeholder?: string };
-  Steps?: { label?: string };
+  Steps?: {
+    label?: string;
+    /** Screen-reader status of each step. */
+    complete?: string;
+    current?: string;
+    upcoming?: string;
+    error?: string;
+  };
   Tabs?: { list?: string };
   TimePicker?: { clear?: string };
   Tour?: {

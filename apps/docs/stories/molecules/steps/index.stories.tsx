@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { UserRound } from 'lucide-react';
 import { expect } from 'storybook/test';
 
-import { Steps } from '@repo/ui';
+import { Config, Steps, koKR } from '@repo/ui';
 
 const items = [
   { title: 'Account', description: 'Create your account' },
@@ -67,5 +67,62 @@ export const ErrorIndicatorColor: Story = {
 
     // The icon is drawn in the indicator's text colour on the destructive fill.
     await expect(getComputedStyle(indicator).color).toBe('rgb(255, 255, 255)');
+  },
+};
+
+const statusTexts = (canvasElement: HTMLElement) =>
+  Array.from(
+    canvasElement.querySelectorAll('[data-slot="steps-item"] .sr-only'),
+    span => span.textContent,
+  );
+
+const statusItems = [
+  items[0]!,
+  items[1]!,
+  items[2]!,
+  { title: 'Failed', status: 'error' as const },
+];
+
+export const StatusText: Story = {
+  name: 'Status text follows the locale',
+  args: { items: statusItems },
+  play: async ({ canvasElement }) => {
+    await expect(statusTexts(canvasElement)).toEqual([
+      'Completed',
+      'Current step',
+      'Upcoming',
+      'Error',
+    ]);
+  },
+};
+
+export const StatusTextKorean: Story = {
+  name: 'Status text in koKR, with one word overridden',
+  args: { items: statusItems },
+  render: props => (
+    <Config locale={koKR}>
+      <Steps {...props} />
+      <Config locale={{ Steps: { current: '진행 중' } }}>
+        <Steps {...props} aria-label="Override" />
+      </Config>
+    </Config>
+  ),
+  play: async ({ canvasElement }) => {
+    const [korean, overridden] = Array.from(
+      canvasElement.querySelectorAll<HTMLElement>('[data-slot="steps"]'),
+    );
+
+    await expect(statusTexts(korean!)).toEqual([
+      '완료',
+      '현재 단계',
+      '예정',
+      '오류',
+    ]);
+    await expect(statusTexts(overridden!)).toEqual([
+      '완료',
+      '진행 중',
+      '예정',
+      '오류',
+    ]);
   },
 };

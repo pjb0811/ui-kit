@@ -70,7 +70,13 @@ export const enUS: ResolvedLocale = {
     apply: 'Apply',
   },
   Select: { placeholder: 'Select options' },
-  Steps: { label: 'Progress' },
+  Steps: {
+    label: 'Progress',
+    complete: 'Completed',
+    current: 'Current step',
+    upcoming: 'Upcoming',
+    error: 'Error',
+  },
   Tabs: { list: 'Tabs' },
   TimePicker: { clear: 'Clear time' },
   Tour: {
@@ -167,7 +173,13 @@ export const koKR: ResolvedLocale = {
     apply: '적용',
   },
   Select: { placeholder: '옵션 선택' },
-  Steps: { label: '진행 단계' },
+  Steps: {
+    label: '진행 단계',
+    complete: '완료',
+    current: '현재 단계',
+    upcoming: '예정',
+    error: '오류',
+  },
   Tabs: { list: '탭' },
   TimePicker: { clear: '시간 지우기' },
   Tour: {

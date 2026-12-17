@@ -62,13 +62,6 @@ const TITLE_CLASS_NAMES: Record<Status, string> = {
   error: 'text-destructive',
 };
 
-const STATUS_TEXT: Record<Status, string> = {
-  complete: 'Completed',
-  current: 'Current step',
-  upcoming: 'Upcoming',
-  error: 'Error',
-};
-
 const Steps = ({
   items,
   current = 0,
@@ -168,7 +161,7 @@ const Steps = ({
                       {item.description}
                     </span>
                   )}
-                  <span className="sr-only">{STATUS_TEXT[status]}</span>
+                  <span className="sr-only">{localeText.Steps[status]}</span>
                 </span>
               </div>
               {index < items.length - 1 && (
