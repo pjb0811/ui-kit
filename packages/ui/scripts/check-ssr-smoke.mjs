@@ -437,10 +437,10 @@ try {
 for (const [name, { module: mod, props }] of Object.entries(
   SUBPATH_COMPONENTS,
 )) {
-  const Comp = mod.default;
+  const Comp = mod[name];
   try {
     if (!isComponent(Comp)) {
-      throw new Error('subpath module has no default-exported component');
+      throw new Error(`subpath module has no \`${name}\` export`);
     }
     markupByName[name] = renderToStaticMarkup(h(Config, null, h(Comp, props)));
     results.push({ name, ok: true });
