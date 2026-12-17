@@ -30,22 +30,22 @@ Disabled controls cannot be changed or focused. Read-only controls retain their 
 
 ## Accessibility and styling
 
-Provide `aria-label` or `aria-labelledby` for a meaningful group name (default: "Rating"). Every score has an accessible label and the current score is described and announced through a visually hidden polite live region. Use `getItemLabel` and `getValueText` to localize labels; callbacks receive `(score, count)`. Custom `icon` nodes are decorative and must not include interactive content. Interactive behavior uses Base UI radio parts rendered through the shared Button atom.
+Provide `aria-label` or `aria-labelledby` for a meaningful group name (default: the locale's `Rate.label`, "Rating"). Every score has an accessible label and the current score is described and announced through a visually hidden polite live region. The default texts come from the `Config` locale (`Rate.label`, `Rate.item`, `Rate.empty`, `Rate.value`, with `{score}` and `{total}` placeholders); `koKR` includes them. `getItemLabel` and `getValueText` override them per instance and receive `(score, count)`. Custom `icon` nodes are decorative and must not include interactive content. Interactive behavior uses Base UI radio parts rendered through the shared Button atom.
 
 RTL follows `Config direction` or an explicit `dir="rtl"`. Theme tokens style filled icons and focus rings. `classNames` customizes each item, filled items, and icons. A large count wraps to the available width. Server-rendered output includes the initial score and radio semantics; interactions require hydration.
 
 ## Props
 
-| Prop                            | Type                                         | Default              |
-| ------------------------------- | -------------------------------------------- | -------------------- |
-| `count`                         | `number`                                     | `5`                  |
-| `value` / `defaultValue`        | `number`                                     | Uncontrolled `0`     |
-| `onChange`                      | `(value: number) => void`                    | —                    |
-| `allowClear`                    | `boolean`                                    | `true`               |
-| `disabled` / `readOnly`         | `boolean`                                    | `false`              |
-| `name`                          | `string`                                     | —                    |
-| `icon`                          | `ReactNode`                                  | Star                 |
-| `getItemLabel` / `getValueText` | `(value: number, count: number) => string`   | English score labels |
-| `classNames`                    | `{ item?, filledItem?, icon? }` string slots | —                    |
+| Prop                            | Type                                         | Default                |
+| ------------------------------- | -------------------------------------------- | ---------------------- |
+| `count`                         | `number`                                     | `5`                    |
+| `value` / `defaultValue`        | `number`                                     | Uncontrolled `0`       |
+| `onChange`                      | `(value: number) => void`                    | —                      |
+| `allowClear`                    | `boolean`                                    | `true`                 |
+| `disabled` / `readOnly`         | `boolean`                                    | `false`                |
+| `name`                          | `string`                                     | —                      |
+| `icon`                          | `ReactNode`                                  | Star                   |
+| `getItemLabel` / `getValueText` | `(value: number, count: number) => string`   | Locale text (`Rate.*`) |
+| `classNames`                    | `{ item?, filledItem?, icon? }` string slots | —                      |
 
 Root DOM props, styles, and ref are forwarded. The package root exports `Rate` and `RateProps`; the `Rate` subpath exports the default component and `Props`.

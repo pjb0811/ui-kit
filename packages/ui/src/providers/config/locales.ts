@@ -48,6 +48,12 @@ export const enUS: ResolvedLocale = {
     confirm: 'Confirm',
     error: 'Unable to complete the action. Please try again.',
   },
+  Rate: {
+    label: 'Rating',
+    item: '{score} of {total} stars',
+    empty: 'No rating',
+    value: '{score} of {total} stars',
+  },
   RichTextEditor: {
     placeholder: 'Enter text...',
     link: 'Link',
@@ -70,7 +76,13 @@ export const enUS: ResolvedLocale = {
     apply: 'Apply',
   },
   Select: { placeholder: 'Select options' },
-  Steps: { label: 'Progress' },
+  Steps: {
+    label: 'Progress',
+    complete: 'Completed',
+    current: 'Current step',
+    upcoming: 'Upcoming',
+    error: 'Error',
+  },
   Tabs: { list: 'Tabs' },
   TimePicker: { clear: 'Clear time' },
   Tour: {
@@ -145,6 +157,12 @@ export const koKR: ResolvedLocale = {
     confirm: '확인',
     error: '작업을 완료하지 못했습니다. 다시 시도해 주세요.',
   },
+  Rate: {
+    label: '평점',
+    item: '별 {total}개 중 {score}개',
+    empty: '평점 없음',
+    value: '별 {total}개 중 {score}개',
+  },
   RichTextEditor: {
     placeholder: '내용을 입력하세요...',
     link: '링크',
@@ -167,7 +185,13 @@ export const koKR: ResolvedLocale = {
     apply: '적용',
   },
   Select: { placeholder: '옵션 선택' },
-  Steps: { label: '진행 단계' },
+  Steps: {
+    label: '진행 단계',
+    complete: '완료',
+    current: '현재 단계',
+    upcoming: '예정',
+    error: '오류',
+  },
   Tabs: { list: '탭' },
   TimePicker: { clear: '시간 지우기' },
   Tour: {
