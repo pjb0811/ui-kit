@@ -19,4 +19,4 @@ const Link = ({ children, className, target, rel, ...props }: Props) => {
   );
 };
 
-export default Link;
+export { Link };

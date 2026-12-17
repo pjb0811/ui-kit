@@ -1,7 +1,7 @@
 import { cn } from '@repo/ui/utils';
 
 import { OVERLAY_LAYER } from '../../../lib/z-layers';
-import Button, { Props as ButtonProps } from '../button';
+import { Button, Props as ButtonProps } from '../button';
 
 export interface Props extends ButtonProps {}
 
@@ -23,4 +23,4 @@ const FloatButton = ({ className, children, ...props }: Props) => {
   );
 };
 
-export default FloatButton;
+export { FloatButton };

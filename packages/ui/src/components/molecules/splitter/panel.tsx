@@ -19,4 +19,4 @@ const Panel = ({ children, className, ...props }: Props) => {
   );
 };
 
-export default Panel;
+export { Panel };

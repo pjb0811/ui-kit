@@ -8,4 +8,4 @@ const ScrollArea = (props: Props) => {
   return <scrollArea.ScrollArea {...props} />;
 };
 
-export default ScrollArea;
+export { ScrollArea };

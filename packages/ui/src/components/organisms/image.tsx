@@ -17,8 +17,8 @@ import { ImageOff } from 'lucide-react';
 import { DEFAULT_LOCALE, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
-import Button from '../atoms/button';
-import Modal from './modal';
+import { Button } from '../atoms/button';
+import { Modal } from './modal';
 
 type Status = 'loading' | 'loaded' | 'error';
 
@@ -239,4 +239,4 @@ const Image = ({
   );
 };
 
-export default Image;
+export { Image };

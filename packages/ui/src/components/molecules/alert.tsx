@@ -7,7 +7,7 @@ import { Check, Info, OctagonAlert, OctagonX, X } from 'lucide-react';
 import { DEFAULT_LOCALE, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
-import Button from '../atoms/button';
+import { Button } from '../atoms/button';
 
 type Status = 'info' | 'success' | 'warning' | 'error';
 
@@ -138,4 +138,4 @@ const Alert = ({
   );
 };
 
-export default Alert;
+export { Alert };

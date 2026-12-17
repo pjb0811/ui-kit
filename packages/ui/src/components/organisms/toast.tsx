@@ -16,7 +16,7 @@ import {
 import { DEFAULT_LOCALE, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
-import Button from '../atoms/button';
+import { Button } from '../atoms/button';
 import {
   type ImperativeStack,
   createImperativeStack,
@@ -311,5 +311,5 @@ Toast.warning = (title: React.ReactNode, props?: TriggerOptions) =>
 Toast.loading = (title: React.ReactNode, props?: TriggerOptions) =>
   show({ status: 'loading', title, duration: 0, ...props });
 
-export default Toast;
+export { Toast };
 export type { StaticProps as ToastOptions };

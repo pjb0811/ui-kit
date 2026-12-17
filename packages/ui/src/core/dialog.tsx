@@ -8,7 +8,7 @@ import { XIcon } from 'lucide-react';
 import { useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
-import Button from '../components/atoms/button';
+import { Button } from '../components/atoms/button';
 import { OVERLAY_LAYER } from '../lib/z-layers';
 
 /*

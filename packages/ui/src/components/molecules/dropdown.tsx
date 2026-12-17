@@ -15,7 +15,7 @@ import { useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { OVERLAY_LAYER } from '../../lib/z-layers';
-import Button from '../atoms/button';
+import { Button } from '../atoms/button';
 
 export interface Item {
   key: React.Key;
@@ -172,4 +172,4 @@ const Dropdown = ({
   );
 };
 
-export default Dropdown;
+export { Dropdown };

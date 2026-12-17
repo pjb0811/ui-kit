@@ -158,4 +158,4 @@ const Tabs = ({
   );
 };
 
-export default Tabs;
+export { Tabs };

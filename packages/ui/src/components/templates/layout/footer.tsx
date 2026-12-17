@@ -14,4 +14,4 @@ const Footer = ({ children, className, ...props }: Props) => {
   );
 };
 
-export default Footer;
+export { Footer };

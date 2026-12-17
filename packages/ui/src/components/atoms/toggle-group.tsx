@@ -10,7 +10,7 @@ import { useControllableState } from '@jbpark/use-hooks';
 import { type ComponentSize, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
-import Button from './button';
+import { Button } from './button';
 
 export interface Option {
   value: string;
@@ -129,4 +129,4 @@ const ToggleGroup = ({
   );
 };
 
-export default ToggleGroup;
+export { ToggleGroup };

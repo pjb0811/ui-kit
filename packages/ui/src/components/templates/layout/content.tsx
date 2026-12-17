@@ -47,4 +47,4 @@ const Content = ({ children, className, render, ...props }: Props) => {
   });
 };
 
-export default Content;
+export { Content };

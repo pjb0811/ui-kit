@@ -111,4 +111,4 @@ const Collapse = <Key extends React.Key = string>({
   );
 };
 
-export default Collapse;
+export { Collapse };

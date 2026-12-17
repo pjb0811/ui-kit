@@ -79,4 +79,4 @@ const Item = ({
   );
 };
 
-export default Item;
+export { Item };

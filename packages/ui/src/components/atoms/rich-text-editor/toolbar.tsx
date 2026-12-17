@@ -3,7 +3,7 @@ import type { Editor } from '@tiptap/core';
 import { cn } from '@repo/ui/utils';
 
 import { useLocale } from '../../../providers/config';
-import ToolbarButton from './toolbar-button';
+import { ToolbarButton } from './toolbar-button';
 import { TOOLBAR_PRESET_RENDERERS } from './toolbar-presets';
 import type { ToolbarItem, ToolbarPreset } from './types';
 
@@ -40,4 +40,4 @@ const Toolbar = ({ editor, presets, items, className }: ToolbarProps) => {
   );
 };
 
-export default Toolbar;
+export { Toolbar };

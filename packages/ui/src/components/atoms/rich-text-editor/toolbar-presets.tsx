@@ -20,12 +20,12 @@ import {
 } from 'lucide-react';
 
 import { type ResolvedLocale, formatLocale } from '../../../providers/config';
-import Button from '../button';
-import ColorPicker from '../color-picker';
-import Input from '../input';
-import Popover from '../popover';
-import Select from '../select';
-import ToolbarButton from './toolbar-button';
+import { Button } from '../button';
+import { ColorPicker } from '../color-picker';
+import { Input } from '../input';
+import { Popover } from '../popover';
+import { Select } from '../select';
+import { ToolbarButton } from './toolbar-button';
 import type { ToolbarPreset } from './types';
 
 type Text = ResolvedLocale['RichTextEditor'];

@@ -9,7 +9,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { cn } from '@repo/ui/utils';
 
 import { MENU_CLASSNAMES, MenuItem, Props } from '../menu';
-import Label from './label';
+import { Label } from './label';
 
 type FocusProps = ReturnType<ReturnType<typeof useRovingFocus>['getItemProps']>;
 
@@ -303,4 +303,4 @@ const Item = ({
   );
 };
 
-export default Item;
+export { Item };

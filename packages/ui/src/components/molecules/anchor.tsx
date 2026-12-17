@@ -19,7 +19,7 @@ import { useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { useLocale } from '../../providers/config';
-import Typography from '../atoms/typography';
+import { Typography } from '../atoms/typography';
 
 export interface Item {
   key: string;
@@ -342,4 +342,4 @@ const Anchor = ({
   );
 };
 
-export default Anchor;
+export { Anchor };

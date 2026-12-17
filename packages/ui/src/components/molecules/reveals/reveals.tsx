@@ -2,7 +2,7 @@ import { Children } from 'react';
 
 import { cn } from '@repo/ui/utils';
 
-import Item, { type ItemProps } from './item';
+import { Item, type ItemProps } from './item';
 
 export interface Props
   extends React.ComponentPropsWithoutRef<'div'>, ItemProps {
@@ -77,4 +77,4 @@ const Reveals = ({
   );
 };
 
-export default Reveals;
+export { Reveals };

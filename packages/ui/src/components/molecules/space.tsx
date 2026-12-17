@@ -5,7 +5,7 @@ import { Children } from 'react';
 import { useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
-import Skeleton from '../atoms/skeleton';
+import { Skeleton } from '../atoms/skeleton';
 
 export interface Props extends React.ComponentPropsWithRef<'div'> {
   loading?: boolean;
@@ -132,4 +132,4 @@ const Space = ({
   );
 };
 
-export default Space;
+export { Space };

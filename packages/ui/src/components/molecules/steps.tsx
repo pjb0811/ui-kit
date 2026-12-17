@@ -187,4 +187,4 @@ const Steps = ({
   );
 };
 
-export default Steps;
+export { Steps };

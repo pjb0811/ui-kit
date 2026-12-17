@@ -6,8 +6,8 @@ import { useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { useLocale } from '../../providers/config';
-import Button from '../atoms/button';
-import Popover from '../atoms/popover';
+import { Button } from '../atoms/button';
+import { Popover } from '../atoms/popover';
 
 export interface Item {
   key?: React.Key;
@@ -257,4 +257,4 @@ const Breadcrumb = ({
   );
 };
 
-export default Breadcrumb;
+export { Breadcrumb };

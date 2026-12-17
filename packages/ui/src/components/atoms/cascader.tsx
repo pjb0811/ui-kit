@@ -9,9 +9,9 @@ import { useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { useLocale } from '../../providers/config';
-import Button from './button';
-import Popover from './popover';
-import Select from './select';
+import { Button } from './button';
+import { Popover } from './popover';
+import { Select } from './select';
 
 export interface Option {
   /** Unique among siblings. Values can repeat under different parents. */
@@ -275,4 +275,4 @@ const Cascader = ({
   );
 };
 
-export default Cascader;
+export { Cascader };

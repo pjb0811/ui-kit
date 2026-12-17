@@ -1,6 +1,6 @@
-import Button from './button';
-import Node from './node';
-import SkeletonImpl, { type Props } from './skeleton';
+import { Button } from './button';
+import { Node } from './node';
+import { type Props, Skeleton as SkeletonImpl } from './skeleton';
 
 type SkeletonComponent = typeof SkeletonImpl & {
   Button: typeof Button;
@@ -13,5 +13,5 @@ Skeleton.Button = Button;
 Skeleton.Node = Node;
 
 export { Button, Node };
-export default Skeleton;
+export { Skeleton };
 export type { Props };

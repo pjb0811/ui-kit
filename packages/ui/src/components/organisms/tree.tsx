@@ -32,8 +32,8 @@ import { DEFAULT_LOCALE, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { useLocale } from '../../providers/config';
-import Button from '../atoms/button';
-import Checkbox from '../atoms/checkbox';
+import { Button } from '../atoms/button';
+import { Checkbox } from '../atoms/checkbox';
 
 export interface Node {
   key: string;
@@ -976,4 +976,4 @@ const Tree = ({
   );
 };
 
-export default Tree;
+export { Tree };

@@ -9,8 +9,8 @@ import { cn } from '@repo/ui/utils';
 
 import { autocomplete } from '../../core';
 import { useLocale } from '../../providers/config';
-import Button from './button';
-import Input from './input';
+import { Button } from './button';
+import { Input } from './input';
 
 export interface Option {
   value: string;
@@ -201,4 +201,4 @@ const AutoComplete = ({
   );
 };
 
-export default AutoComplete;
+export { AutoComplete };

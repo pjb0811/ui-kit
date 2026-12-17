@@ -124,4 +124,4 @@ const Segmented = ({
   );
 };
 
-export default Segmented;
+export { Segmented };

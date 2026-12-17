@@ -1,6 +1,6 @@
 import { cn } from '@repo/ui/utils';
 
-import Skeleton, { type Props as SkeletonProps } from './skeleton';
+import { Skeleton, type Props as SkeletonProps } from './skeleton';
 
 const Button = ({ classNames, ...props }: SkeletonProps) => {
   return (
@@ -18,4 +18,4 @@ const Button = ({ classNames, ...props }: SkeletonProps) => {
     />
   );
 };
-export default Button;
+export { Button };

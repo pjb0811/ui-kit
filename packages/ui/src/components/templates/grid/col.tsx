@@ -134,4 +134,4 @@ const Col = ({
   );
 };
 
-export default Col;
+export { Col };

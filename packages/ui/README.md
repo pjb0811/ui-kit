@@ -193,20 +193,20 @@ covers the whole app, including this chrome.
 Every component can also be imported from a subpath named after its export (see below for `Row`/`Col` and `CodeEditor`).
 
 ```tsx
-import Button from '@jbpark/ui-kit/Button';
-import Input from '@jbpark/ui-kit/Input';
-import Modal from '@jbpark/ui-kit/Modal';
-import Typography from '@jbpark/ui-kit/Typography';
+import { Button } from '@jbpark/ui-kit/Button';
+import { Input } from '@jbpark/ui-kit/Input';
+import { Modal } from '@jbpark/ui-kit/Modal';
+import { Typography } from '@jbpark/ui-kit/Typography';
 ```
 
-> Each of these deep-import paths only has a default export -- import the
-> component itself, not `{ ComponentName }`. Prefer these paths over the
+> Each deep-import path exports the component under its own name, the same
+> as the root entry. Since 11.0.0 there is no default export. Prefer these paths over the
 > root `@jbpark/ui-kit` entry when you don't need every component: the root
 > entry re-exports all organisms, including `Swiper`, which pulls in
 > `swiper`'s CSS as a side effect and can break Node/SSR builds (e.g. an
 > Astro static build) that don't expect a bare `.css` import.
 
-- `Row`/`Col` are named exports and have no subpath. Import them from the root: `import { Row, Col } from '@jbpark/ui-kit'`.
+- `Row`/`Col` have no subpath. Import them from the root: `import { Row, Col } from '@jbpark/ui-kit'`.
 - `CodeEditor` is the opposite: it is **subpath-only** (`@jbpark/ui-kit/CodeEditor`). CodeMirror is an optional peer dependency, so the root entry does not include it.
 - Import types from the root entry: `import type { ButtonProps } from '@jbpark/ui-kit'`.
 
@@ -330,7 +330,7 @@ pnpm run generate:component
 ## Package Exports
 
 - `@jbpark/ui-kit` - Main entry (every component except `CodeEditor`, their types, and the `providers` exports such as `Config`)
-- `@jbpark/ui-kit/<ComponentName>` - One subpath per component (default export only), named as in the tables above
+- `@jbpark/ui-kit/<ComponentName>` - One subpath per component, exporting the component under the same name as in the tables above
 - `@jbpark/ui-kit/utils` - Utility functions (`cn`, `renderConditional`)
 - `@jbpark/ui-kit/providers` - Config provider and theming
 - `@jbpark/ui-kit/style.css` - Global styles (required)

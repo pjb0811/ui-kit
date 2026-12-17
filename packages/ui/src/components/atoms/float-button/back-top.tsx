@@ -9,7 +9,7 @@ import { DEFAULT_LOCALE, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { type Props as ButtonProps } from '../button';
-import FloatButton from './float-button';
+import { FloatButton } from './float-button';
 
 export interface Props extends ButtonProps {
   visibilityHeight?: number;
@@ -53,4 +53,4 @@ const BackTop = ({
   );
 };
 
-export default BackTop;
+export { BackTop };

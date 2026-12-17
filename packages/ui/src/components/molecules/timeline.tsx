@@ -139,4 +139,4 @@ const Timeline = ({ items, className, classNames, ...props }: Props) => {
   );
 };
 
-export default Timeline;
+export { Timeline };

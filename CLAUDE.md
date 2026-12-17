@@ -53,7 +53,7 @@ src/components/
 - **서브컴포넌트가 있는 컴포넌트(조합 컴포넌트)**: `{계층}/{kebab-case-name}/` 폴더를 유지하고 아래처럼 분리한다.
   - `{kebab-case-name}.tsx` — 메인 구현. `Component.Sub = Sub` 부착은 여기서 하지 않는다.
   - 서브컴포넌트마다 파일 하나 (`{sub}.tsx`. 그 서브컴포넌트에 또 서브컴포넌트가 있으면 동일 규칙을 재귀 적용해 폴더로, 예: `menu/item/`)
-  - `index.ts` — 순수 배럴. 메인 컴포넌트와 서브컴포넌트(들)를 import해 `Component.Sub = Sub`를 부착하고, `export default Component`와 `export type { Props }`(및 기존에 내보내던 다른 named export)를 재노출한다.
+  - `index.ts` — 순수 배럴. 메인 컴포넌트와 서브컴포넌트(들)를 import해 `Component.Sub = Sub`를 부착하고, `export { Component }`와 `export type { Props }`(및 기존에 내보내던 다른 named export)를 재노출한다.
 
 **폴더명/파일명은 kebab-case, 컴포넌트/Props 이름은 PascalCase**를 유지한다 (예: 파일 `float-button/float-button.tsx`, 컴포넌트 `FloatButton`). 서브컴포넌트도 동일하게 적용한다 (예: `typography/title.tsx` → `Typography.Title`).
 
@@ -160,7 +160,7 @@ const MyComponent = ({
   );
 };
 
-export default MyComponent;
+export { MyComponent };
 ```
 
 **필수 규칙:**
@@ -174,8 +174,8 @@ export default MyComponent;
 - **배럴에서 부착할 때는 반드시 명시적 교차 타입으로 캐스팅한다.** import된 함수 값에 직접 `Main.Sub = Sub`를 대입하면 TS2339 에러가 난다 (TypeScript의 "expando property" 지원은 같은 파일에서 로컬 선언된 함수에만 적용되고, import된 바인딩에는 적용되지 않는다):
 
   ```ts
-  import MainImpl, { type Props } from './main';
-  import Sub from './sub';
+  import { Main as MainImpl, type Props } from './main';
+  import { Sub } from './sub';
   
   type MainComponent = typeof MainImpl & { Sub: typeof Sub };
   
@@ -183,7 +183,7 @@ export default MyComponent;
   
   Main.Sub = Sub;
   
-  export default Main;
+  export { Main };
   export type { Props };
   ```
 
@@ -204,14 +204,14 @@ Tailwind CSS v4 기반. `Config` 프로바이더로 CSS 변수 오버라이드 �
 
 ### 익스포트 관리
 
-> **default export는 이 저장소의 예외다.** 공유 `coding-style` 스킬 K절은 named export를 기본으로 하지만, 컴포넌트 파일은 `export default`를 유지한다. 각 deep-import subpath(`@jbpark/ui-kit/Button` 등)가 그 파일의 default export를 가리키므로 소비자가 `import Button from '@jbpark/ui-kit/Button'`으로 쓰고 있고, named export로 바꾸면 이 import가 깨진다. 전환은 메이저 버전에서만 하며, 그때 `check-api-surface`(계층 index의 `default as X` 기준)도 함께 바꾼다.
+모든 컴포넌트는 named export만 쓴다(공유 `coding-style` 스킬 K절). default export는 두지 않는다. deep-import subpath도 같은 이름을 export하므로 소비자는 `import { Button } from '@jbpark/ui-kit/Button'`으로 쓴다.
 
 1. 컴포넌트 파일:
-   - 서브컴포넌트 없음: `{tier}/my-component.tsx`에서 `export default MyComponent` + `export type { Props }`
-   - 서브컴포넌트 있음(조합 컴포넌트): `{tier}/my-component/my-component.tsx`가 구현을 담당하고, `{tier}/my-component/index.ts` 배럴이 `export default MyComponent` + `export type { Props }`(및 서브컴포넌트 부착)를 담당
-2. 계층 index: `src/components/{계층}/index.ts`에 `export { default as MyComponent } from './my-component'` 추가 (export 별칭은 PascalCase, import 경로는 kebab-case — 조합 컴포넌트든 아니든 동일하게 `./my-component`로 참조하면 되고, 폴더/파일 어느 쪽이든 자동으로 resolve된다)
+   - 서브컴포넌트 없음: `{tier}/my-component.tsx`에서 `export { MyComponent }` + `export type { Props }`
+   - 서브컴포넌트 있음(조합 컴포넌트): `{tier}/my-component/my-component.tsx`가 구현을 담당하고, `{tier}/my-component/index.ts` 배럴이 `export { MyComponent }` + `export type { Props }`(및 서브컴포넌트 부착)를 담당
+2. 계층 index: `src/components/{계층}/index.ts`에 `export { MyComponent } from './my-component'` 추가 (export 이름은 PascalCase, import 경로는 kebab-case — 조합 컴포넌트든 아니든 동일하게 `./my-component`로 참조하면 되고, 폴더/파일 어느 쪽이든 자동으로 resolve된다)
 3. 루트 `src/index.ts`는 계층 index를 re-export하므로 별도 수정 불필요
-4. deep-import subpath: `packages/ui/package.json`의 `exports`(`"./MyComponent": "./src/components/{tier}/my-component.tsx"`, 조합 컴포넌트는 `…/my-component/index.ts`), `package.publish.json`의 `exports`(`./dist/MyComponent.{mjs,d.mts}`), `tsdown.config.ts`의 `entry`에 같은 이름으로 추가한다. 계층 index에 `default as X`로 등록된 컴포넌트는 모두 subpath가 있어야 하고, `check-api-surface`가 세 곳의 누락·경로 불일치를 검사한다 (#545). named export만 있는 `grid`(`Row`/`Col`)는 제외된다.
+4. deep-import subpath: `packages/ui/package.json`의 `exports`(`"./MyComponent": "./src/components/{tier}/my-component.tsx"`, 조합 컴포넌트는 `…/my-component/index.ts`), `package.publish.json`의 `exports`(`./dist/MyComponent.{mjs,d.mts}`), `tsdown.config.ts`의 `entry`에 같은 이름으로 추가한다. 계층 index에 `export { X } from './x'` 한 줄로 등록된 컴포넌트는 모두 subpath가 있어야 하고, `check-api-surface`가 세 곳의 누락·경로 불일치와 빌드된 `dist/X.mjs`가 `X`를 export하는지 검사한다 (#545). 한 줄에 여러 이름을 내보내는 `grid`(`Row`/`Col`)는 제외된다.
 
 ## apps/docs — Storybook 스토리 작성
 

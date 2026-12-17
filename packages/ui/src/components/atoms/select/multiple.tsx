@@ -9,13 +9,14 @@ import { cn } from '@repo/ui/utils';
 
 import { combobox, select } from '../../../core';
 import { useLocale } from '../../../providers/config';
-import Button from '../button';
-import Input from '../input';
-import SearchableOptions, {
+import { Button } from '../button';
+import { Input } from '../input';
+import {
   type AriaProps,
   type ClassNames,
   type Option,
   type OptionGroup,
+  SearchableOptions,
   useSelectItems,
 } from './searchable-options';
 
@@ -229,4 +230,4 @@ const MultipleSelect = ({
   );
 };
 
-export default MultipleSelect;
+export { MultipleSelect };

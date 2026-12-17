@@ -9,11 +9,14 @@
 //   1. Asserts the two manifests expose the SAME set of `exports` subpaths
 //      (their target paths differ — src vs dist — but the subpath KEYS must
 //      match, or published consumers get a surface that dev never tests).
-//   2. Asserts every component a tier index exports as `default as X` has an
-//      `./X` subpath in both manifests and an `X` entry in tsdown.config.ts,
-//      all pointing at the file the tier index resolves to (ui-kit#545).
-//      Without this, older components never got a subpath while newer ones did,
-//      and a moved file would leave its subpath pointing at the old path.
+//   2. Asserts every component a tier index exports on its own line
+//      (`export { X } from './x'`) has an `./X` subpath in both manifests and
+//      an `X` entry in tsdown.config.ts, all pointing at the file the tier
+//      index resolves to (ui-kit#545). Without this, older components never
+//      got a subpath while newer ones did, and a moved file would leave its
+//      subpath pointing at the old path. When dist exists, it also asserts
+//      that dist/X.mjs exports `X` by name, since consumers write
+//      `import { X } from '@jbpark/ui-kit/X'`.
 //   3. Snapshots the union of subpaths + the runtime export names from the
 //      built barrel (dist/index.mjs) into api-surface.snapshot.json, and fails
 //      if the live surface no longer matches. Any intended change is recorded
@@ -40,9 +43,32 @@ function exportSubpaths(pkg) {
   return Object.keys(pkg.exports ?? {}).sort();
 }
 
-// The built barrel emits a single flat `export { A, B, ... };` line. Parse the
-// names out of it statically — importing dist/index.mjs would execute every
-// component module (and Swiper's `.css` import, which Node can't load).
+// Built modules emit flat `export { A, B as C };` lines. Parse the names out
+// statically: importing dist would execute every component module (and
+// Swiper's `.css` import, which Node can't load).
+function exportedNames(src) {
+  const names = new Set();
+  // `export { A, B as C };` — take the exported (post-`as`) name.
+  for (const m of src.matchAll(/export\s*\{([^}]*)\}/g)) {
+    for (const part of m[1].split(',')) {
+      const token = part.trim();
+      if (!token) {
+        continue;
+      }
+      const asMatch = token.match(/\bas\s+([A-Za-z0-9_$]+)$/);
+      names.add(asMatch ? asMatch[1] : token);
+    }
+  }
+  // `export default X` / `export const X` / `export function X` (defensive —
+  // tsdown emits only the braced form).
+  for (const m of src.matchAll(
+    /export\s+(?:default\s+|const\s+|function\s+|class\s+)([A-Za-z0-9_$]+)/g,
+  )) {
+    names.add(m[1] === 'default' ? 'default' : m[1]);
+  }
+  return names;
+}
+
 function runtimeExportNames() {
   const dist = path.join(PKG_DIR, 'dist', 'index.mjs');
   if (!fs.existsSync(dist)) {
@@ -51,25 +77,7 @@ function runtimeExportNames() {
     );
     process.exit(1);
   }
-  const src = fs.readFileSync(dist, 'utf8');
-  const names = new Set();
-  // `export { A, B as C };` — take the exported (post-`as`) name.
-  for (const m of src.matchAll(/export\s*\{([^}]*)\}/g)) {
-    for (const part of m[1].split(',')) {
-      const token = part.trim();
-      if (!token) continue;
-      const asMatch = token.match(/\bas\s+([A-Za-z0-9_$]+)$/);
-      names.add(asMatch ? asMatch[1] : token);
-    }
-  }
-  // `export default X` / `export const X` / `export function X` (defensive —
-  // the current barrel uses only the braced form).
-  for (const m of src.matchAll(
-    /export\s+(?:default\s+|const\s+|function\s+|class\s+)([A-Za-z0-9_$]+)/g,
-  )) {
-    names.add(m[1] === 'default' ? 'default' : m[1]);
-  }
-  return [...names].sort();
+  return [...exportedNames(fs.readFileSync(dist, 'utf8'))].sort();
 }
 
 const devExports = exportSubpaths(readJson('package.json'));
@@ -92,9 +100,9 @@ if (onlyDev.length || onlyPublish.length) {
   );
 }
 
-// 2. Every tier-index component has a matching subpath (#545). Named-only
-// exports such as `export { Row, Col } from './grid'` are skipped: subpaths
-// expose a single default export.
+// 2. Every tier-index component has a matching subpath (#545). A subpath
+// exposes one component, so lines exporting several names, such as
+// `export { Row, Col } from './grid'`, are skipped.
 const TIERS = ['atoms', 'molecules', 'organisms', 'templates'];
 
 function resolveComponentFile(tier, specifier) {
@@ -116,12 +124,12 @@ function tierComponents() {
       path.join(PKG_DIR, 'src', 'components', tier, 'index.ts'),
       'utf8',
     );
-    return [
-      ...index.matchAll(/^export \{ default as (\w+) \} from '\.\/([^']+)';/gm),
-    ].map(([, name, specifier]) => ({
-      name,
-      file: resolveComponentFile(tier, specifier),
-    }));
+    return [...index.matchAll(/^export \{ (\w+) \} from '\.\/([^']+)';/gm)].map(
+      ([, name, specifier]) => ({
+        name,
+        file: resolveComponentFile(tier, specifier),
+      }),
+    );
   });
 }
 
@@ -169,6 +177,13 @@ function tsdownEntries() {
       problems.push(
         `${name}: tsdown.config.ts entry should be '${file}' (is ${JSON.stringify(entries[name])})`,
       );
+    }
+    const built = path.join(PKG_DIR, 'dist', `${name}.mjs`);
+    if (
+      fs.existsSync(built) &&
+      !exportedNames(fs.readFileSync(built, 'utf8')).has(name)
+    ) {
+      problems.push(`${name}: dist/${name}.mjs does not export \`${name}\``);
     }
   }
 

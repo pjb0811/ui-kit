@@ -141,4 +141,4 @@ const Descriptions = ({
   );
 };
 
-export default Descriptions;
+export { Descriptions };

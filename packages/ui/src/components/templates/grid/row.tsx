@@ -77,4 +77,4 @@ const Row = ({
   );
 };
 
-export default Row;
+export { Row };

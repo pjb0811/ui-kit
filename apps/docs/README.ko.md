@@ -148,7 +148,7 @@ pnpm run check-types
 | **Tag**            | 콘텐츠 분류용 소형 라벨 배지                    | -                                    |
 | **Typography**     | 제목·본문·문단·링크 텍스트                      | `Link`, `Paragraph`, `Text`, `Title` |
 
-> `CodeEditor`는 전용 서브패스로 가져옵니다 — `import CodeEditor from '@jbpark/ui-kit/CodeEditor'`.
+> `CodeEditor`는 전용 서브패스로 가져옵니다 — `import { CodeEditor } from '@jbpark/ui-kit/CodeEditor'`.
 > CodeMirror를 선택적 peer 의존성으로 유지하기 위해 메인 배럴에서 의도적으로 제외돼 있습니다.
 
 ### Molecules (분자)

@@ -7,9 +7,9 @@ import { useControllableState } from '@jbpark/use-hooks';
 import { cn } from '@repo/ui/utils';
 
 import { useLocale } from '../../providers/config';
-import Button, { type Props as ButtonProps } from '../atoms/button';
-import Popover, { type Props as PopoverProps } from '../atoms/popover';
-import Typography from '../atoms/typography';
+import { Button, type Props as ButtonProps } from '../atoms/button';
+import { Popover, type Props as PopoverProps } from '../atoms/popover';
+import { Typography } from '../atoms/typography';
 
 type ActionProps = Omit<
   ButtonProps,
@@ -227,4 +227,4 @@ const Popconfirm = ({
   );
 };
 
-export default Popconfirm;
+export { Popconfirm };

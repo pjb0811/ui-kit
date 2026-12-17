@@ -7,7 +7,7 @@ import { useControllableState } from '@jbpark/use-hooks';
 import { cn, renderConditional } from '@repo/ui/utils';
 
 import { popover } from '../../core';
-import Typography from './typography';
+import { Typography } from './typography';
 
 const {
   Popover: CorePopover,
@@ -130,4 +130,4 @@ const Popover = ({
   );
 };
 
-export default Popover;
+export { Popover };

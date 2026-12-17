@@ -8,7 +8,7 @@ import { useControllableState } from '@jbpark/use-hooks';
 import { cn } from '@repo/ui/utils';
 
 import { radio } from '../../../core';
-import Button from '../button';
+import { Button } from '../button';
 import {
   type Option,
   type OptionGroupClassNames,
@@ -18,7 +18,7 @@ import {
   warnOnDuplicateOptionValues,
 } from '../option-group';
 import { RadioGroupContext } from './context';
-import Radio from './radio';
+import { Radio } from './radio';
 
 const { RadioGroup: Core } = radio;
 
@@ -200,4 +200,4 @@ const RadioGroup = ({
   );
 };
 
-export default RadioGroup;
+export { RadioGroup };

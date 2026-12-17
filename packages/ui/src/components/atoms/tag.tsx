@@ -94,4 +94,4 @@ const Tag = ({ className, variant, color, children, ...props }: Props) => {
   );
 };
 
-export default Tag;
+export { Tag };

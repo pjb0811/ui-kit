@@ -1,6 +1,6 @@
 import { cn } from '@repo/ui/utils';
 
-import Button, { type Props as ButtonProps } from '../button';
+import { Button, type Props as ButtonProps } from '../button';
 
 export interface ToolbarButtonProps extends Omit<
   ButtonProps,
@@ -22,4 +22,4 @@ const ToolbarButton = ({ active, className, ...props }: ToolbarButtonProps) => (
   />
 );
 
-export default ToolbarButton;
+export { ToolbarButton };

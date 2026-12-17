@@ -12,7 +12,7 @@ import { Upload as UploadIcon, X } from 'lucide-react';
 import { cn } from '@repo/ui/utils';
 
 import { formatLocale, useLocale } from '../../providers/config';
-import Button from '../atoms/button';
+import { Button } from '../atoms/button';
 
 // Monotonic per-session counter used as a uniqueness tiebreaker for file
 // uids. Guarantees a unique suffix even for the same file (identical
@@ -311,4 +311,4 @@ const Upload = ({
   );
 };
 
-export default Upload;
+export { Upload };

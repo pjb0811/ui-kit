@@ -8,4 +8,4 @@ const Input = ({ ref, ...props }: Props) => {
   return <Core ref={ref} {...props} />;
 };
 
-export default Input;
+export { Input };

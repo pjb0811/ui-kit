@@ -18,7 +18,7 @@ import { cn } from '@repo/ui/utils';
 import { popover } from '../../core';
 import { OVERLAY_LAYER } from '../../lib/z-layers';
 import { formatLocale, useLocale } from '../../providers/config';
-import Button from '../atoms/button';
+import { Button } from '../atoms/button';
 
 export interface Step {
   key: string;
@@ -333,4 +333,4 @@ const Tour = ({
   );
 };
 
-export default Tour;
+export { Tour };

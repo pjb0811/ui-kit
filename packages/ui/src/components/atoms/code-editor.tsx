@@ -208,4 +208,4 @@ const CodeEditor = ({
   );
 };
 
-export default CodeEditor;
+export { CodeEditor };

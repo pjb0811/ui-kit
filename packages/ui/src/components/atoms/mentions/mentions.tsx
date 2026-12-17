@@ -20,7 +20,7 @@ import { cn } from '@repo/ui/utils';
 
 import { autocomplete } from '../../../core';
 import { useLocale } from '../../../providers/config';
-import Input from '../input';
+import { Input } from '../input';
 import { findToken, insertToken } from './token';
 
 export interface Option {
@@ -406,4 +406,4 @@ const Mentions = ({
   );
 };
 
-export default Mentions;
+export { Mentions };
