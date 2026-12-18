@@ -312,12 +312,6 @@ pnpm run lint
 pnpm run build
 ```
 
-### 컴포넌트 생성
-
-```bash
-pnpm run generate:component
-```
-
 ## 패키지 Exports
 
 - `@jbpark/ui-kit` - 메인 진입점 (`CodeEditor`를 제외한 모든 컴포넌트와 타입, `Config` 등 `providers` export)

@@ -122,7 +122,6 @@
     "check-ssr-smoke": "node --import ./scripts/loaders/css-stub.mjs scripts/check-ssr-smoke.mjs",
     "check-mentions-token": "node scripts/check-mentions-token.mjs",
     "check-regression-net": "pnpm run check-api-surface && pnpm run check-preflight-reset && pnpm run check-data-theme-dark && pnpm run check-ssr-smoke && pnpm run check-mentions-token",
-    "generate:component": "turbo gen react-component",
     "check-types": "tsc -b",
     "prepublishOnly": "node scripts/prepare-publish.mjs",
     "postpublish": "node scripts/restore-package.mjs"

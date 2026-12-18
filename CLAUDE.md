@@ -26,7 +26,6 @@ pnpm lint             # 전체 lint
 pnpm format           # prettier 포맷
 
 # packages/ui 내부
-pnpm generate:component   # turbo gen으로 컴포넌트 스캐폴딩
 pnpm check-types          # 타입 체크
 pnpm build                # tsdown 빌드
 
