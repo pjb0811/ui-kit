@@ -203,4 +203,4 @@ const Sider = ({
   );
 };
 
-export default Sider;
+export { Sider };

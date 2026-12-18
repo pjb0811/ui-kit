@@ -102,4 +102,4 @@ const Swiper = <T,>({
   );
 };
 
-export default Swiper;
+export { Swiper };

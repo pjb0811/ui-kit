@@ -122,4 +122,4 @@ const Skeleton = ({
   );
 };
 
-export default Skeleton;
+export { Skeleton };

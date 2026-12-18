@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useColorMode } from '@docusaurus/theme-common';
 
 import { Space, Typography } from '@repo/ui';
-import CodeEditor from '@repo/ui/CodeEditor';
+import { CodeEditor } from '@repo/ui/CodeEditor';
 
 const SAMPLE = `const greet = (name: string) => {
   return <p>Hello, {name}!</p>;

@@ -100,4 +100,4 @@ const Splitter = ({
   );
 };
 
-export default Splitter;
+export { Splitter };

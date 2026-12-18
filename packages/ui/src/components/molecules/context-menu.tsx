@@ -10,7 +10,7 @@ import { useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { OVERLAY_LAYER } from '../../lib/z-layers';
-import Button from '../atoms/button';
+import { Button } from '../atoms/button';
 
 export type Item =
   | {
@@ -190,4 +190,4 @@ const ContextMenu = ({
     </DirectionProvider>
   );
 };
-export default ContextMenu;
+export { ContextMenu };

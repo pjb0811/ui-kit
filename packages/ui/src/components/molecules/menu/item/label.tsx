@@ -1,6 +1,6 @@
 import { cn } from '@repo/ui/utils';
 
-import Typography from '../../../atoms/typography';
+import { Typography } from '../../../atoms/typography';
 
 interface Props extends React.ComponentPropsWithoutRef<
   typeof Typography.Text
@@ -18,4 +18,4 @@ const Label = ({ children, className, ...props }: Props) => {
   return children;
 };
 
-export default Label;
+export { Label };

@@ -8,7 +8,7 @@ import { DEFAULT_LOCALE, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { drawer } from '../../core';
-import Button from '../atoms/button';
+import { Button } from '../atoms/button';
 
 const {
   DrawerContent,
@@ -254,4 +254,4 @@ const Drawer = ({
   );
 };
 
-export default Drawer;
+export { Drawer };

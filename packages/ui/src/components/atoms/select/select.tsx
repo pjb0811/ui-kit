@@ -3,8 +3,8 @@ import React from 'react';
 import { cn } from '@repo/ui/utils';
 
 import { select } from '../../../core';
-import MultipleSelect, { type Props as MultipleProps } from './multiple';
-import SearchableSelect, { type Props as SearchableProps } from './searchable';
+import { type Props as MultipleProps, MultipleSelect } from './multiple';
+import { type Props as SearchableProps, SearchableSelect } from './searchable';
 import { type AriaProps } from './searchable-options';
 
 const {
@@ -124,4 +124,4 @@ const Select = (props: Props) => {
   return <StaticSelect {...props} />;
 };
 
-export default Select;
+export { Select };

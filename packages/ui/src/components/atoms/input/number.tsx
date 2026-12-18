@@ -9,8 +9,8 @@ import { type ComponentSize, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { useLocale } from '../../../providers/config';
-import Button from '../button';
-import Input from './input';
+import { Button } from '../button';
+import { Input } from './input';
 
 const sizes: Record<ComponentSize, string> = {
   small: 'h-8',
@@ -133,4 +133,4 @@ const Number = ({
   );
 };
 
-export default Number;
+export { Number };

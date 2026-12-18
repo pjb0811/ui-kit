@@ -3,7 +3,7 @@
 import { type ComponentPropsWithRef, useContext } from 'react';
 
 import { form } from '../../../core';
-import Input from '../../atoms/input';
+import { Input } from '../../atoms/input';
 import { RequiredContext } from './context';
 
 export interface Props extends Omit<
@@ -25,4 +25,4 @@ const Control = ({ required, render = <Input />, ...props }: Props) => {
   );
 };
 
-export default Control;
+export { Control };

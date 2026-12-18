@@ -11,7 +11,7 @@ import { cn } from '@repo/ui/utils';
 
 import { useLocale } from '../../../providers/config';
 import { RICH_TEXT_CONTENT_CLASSES } from './content-classes';
-import Toolbar from './toolbar';
+import { Toolbar } from './toolbar';
 import { DEFAULT_TOOLBAR_PRESETS } from './toolbar-presets';
 import type { ToolbarItem, ToolbarPreset } from './types';
 
@@ -144,4 +144,4 @@ const RichTextEditor = ({
   );
 };
 
-export default RichTextEditor;
+export { RichTextEditor };

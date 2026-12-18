@@ -14,4 +14,4 @@ const Slide = ({ children, className, ...props }: SwiperSlideProps) => {
 
 Slide.displayName = 'SwiperSlide';
 
-export default Slide;
+export { Slide };

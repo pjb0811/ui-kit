@@ -1,1 +1,1 @@
-export { default } from './item';
+export { Item } from './item';

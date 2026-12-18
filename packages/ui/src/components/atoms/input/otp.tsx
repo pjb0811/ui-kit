@@ -7,7 +7,7 @@ import { OTPField, type OTPFieldRoot } from '@base-ui/react/otp-field';
 import { type ComponentSize, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
-import Input from './input';
+import { Input } from './input';
 
 declare const process: { env: { NODE_ENV?: string } };
 
@@ -124,4 +124,4 @@ const OTP = ({
     </div>
   );
 };
-export default OTP;
+export { OTP };

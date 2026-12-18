@@ -10,9 +10,9 @@ import {
 import { cn } from '@repo/ui/utils';
 
 import { formatLocale, useLocale } from '../../providers/config';
-import Button from '../atoms/button';
-import Checkbox from '../atoms/checkbox';
-import Input from '../atoms/input';
+import { Button } from '../atoms/button';
+import { Checkbox } from '../atoms/checkbox';
+import { Input } from '../atoms/input';
 
 export interface Item {
   key: string;
@@ -316,4 +316,4 @@ const Transfer = ({
   );
 };
 
-export default Transfer;
+export { Transfer };

@@ -1,8 +1,8 @@
-import InputImpl, { type Props } from './input';
-import Number from './number';
-import OTP from './otp';
-import Search from './search';
-import TextArea from './text-area';
+import { Input as InputImpl, type Props } from './input';
+import { Number } from './number';
+import { OTP } from './otp';
+import { Search } from './search';
+import { TextArea } from './text-area';
 
 type InputComponent = typeof InputImpl & {
   Search: typeof Search;
@@ -21,5 +21,5 @@ Input.TextArea = TextArea;
 export { Number, OTP, Search, TextArea };
 export type { Props as OTPProps } from './otp';
 export type { Props as NumberProps } from './number';
-export default Input;
+export { Input };
 export type { Props };

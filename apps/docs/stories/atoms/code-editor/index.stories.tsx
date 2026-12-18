@@ -6,7 +6,7 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, waitFor } from 'storybook/test';
 
 import { Config } from '@repo/ui';
-import CodeEditor from '@repo/ui/CodeEditor';
+import { CodeEditor } from '@repo/ui/CodeEditor';
 import { cn } from '@repo/ui/utils';
 
 const SAMPLE = `const greet = (name: string) => {

@@ -34,4 +34,4 @@ const Title = ({ children, level = 1, className, ...props }: Props) => {
   );
 };
 
-export default Title;
+export { Title };

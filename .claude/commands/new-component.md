@@ -16,16 +16,19 @@
    - `cn()` import: `import { cn } from '@repo/ui/utils'`
    - 상호작용이 없으면 `'use client'` 제거
    - className 병합 시 사용자 className이 마지막, `cn()` 마지막 인자 뒤 `//` 빈 주석
-   - `export default ComponentName` + `export type { Props }`
+   - `export { ComponentName }` + `export type { Props }`
 
    **서브컴포넌트가 있는 경우(조합 컴포넌트)** → `packages/ui/src/components/{tier}/{kebab-case-name}/` 폴더를 만들고:
    - `{kebab-case-name}.tsx` — 메인 구현 (위 패턴과 동일하되, 서브컴포넌트 부착 로직은 넣지 않는다)
    - 서브컴포넌트마다 `{sub-kebab-case-name}.tsx` (그 서브컴포넌트에 또 서브컴포넌트가 있으면 동일 규칙을 재귀 적용해 폴더로)
-   - `index.ts` — 순수 배럴. 메인 컴포넌트와 서브컴포넌트를 import해 `ComponentName.Sub = Sub`를 부착하고 `export default ComponentName; export type { Props };`(및 필요한 다른 named export)를 재노출한다. **주의**: import된 컴포넌트에 직접 `ComponentName.Sub = Sub`를 대입하면 TS2339 에러가 난다 — 반드시 명시적 교차 타입으로 캐스팅한 뒤 대입한다:
+   - `index.ts` — 순수 배럴. 메인 컴포넌트와 서브컴포넌트를 import해 `ComponentName.Sub = Sub`를 부착하고 `export { ComponentName }; export type { Props };`(및 필요한 다른 named export)를 재노출한다. **주의**: import된 컴포넌트에 직접 `ComponentName.Sub = Sub`를 대입하면 TS2339 에러가 난다 — 반드시 명시적 교차 타입으로 캐스팅한 뒤 대입한다:
 
      ```ts
-     import ComponentNameImpl, { type Props } from './kebab-case-name';
-     import Sub from './sub';
+     import {
+       ComponentName as ComponentNameImpl,
+       type Props,
+     } from './kebab-case-name';
+     import { Sub } from './sub';
      
      type ComponentNameComponent = typeof ComponentNameImpl & { Sub: typeof Sub };
      
@@ -33,14 +36,14 @@
      
      ComponentName.Sub = Sub;
      
-     export default ComponentName;
+     export { ComponentName };
      export type { Props };
      ```
 
 3. **계층 index 등록** — `packages/ui/src/components/{tier}/index.ts`에 아래 한 줄 추가
 
    ```ts
-   export { default as ComponentName } from './kebab-case-name';
+   export { ComponentName } from './kebab-case-name';
    ```
 
    알파벳 순서를 유지한다.

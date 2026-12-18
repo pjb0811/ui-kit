@@ -263,7 +263,7 @@ const Config = ({
   );
 };
 
-export default Config;
+export { Config };
 export { useConfig, useLocale, DEFAULT_LOCALE, enUS, koKR, formatLocale };
 export type {
   Props,

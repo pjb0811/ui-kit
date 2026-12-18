@@ -16,8 +16,8 @@ import { cn } from '@repo/ui/utils';
 
 import { popover } from '../../core';
 import { useLocale } from '../../providers/config';
-import Button from '../atoms/button';
-import Tree, { type Node, type Props as TreeProps } from './tree';
+import { Button } from '../atoms/button';
+import { type Node, Tree, type Props as TreeProps } from './tree';
 
 export type { Node } from './tree';
 
@@ -253,4 +253,4 @@ const TreeSelect = ({
   );
 };
 
-export default TreeSelect;
+export { TreeSelect };

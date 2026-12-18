@@ -6,7 +6,7 @@ import { useControllableState } from '@jbpark/use-hooks';
 
 import { cn } from '@repo/ui/utils';
 
-import Popover from './popover';
+import { Popover } from './popover';
 
 export interface Props extends Omit<
   React.ComponentPropsWithoutRef<'div'>,
@@ -99,4 +99,4 @@ const ColorPicker = ({
   );
 };
 
-export default ColorPicker;
+export { ColorPicker };

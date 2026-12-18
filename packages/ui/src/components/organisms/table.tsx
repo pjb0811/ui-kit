@@ -5,9 +5,10 @@ import { useState } from 'react';
 import { useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
-import Skeleton from '../atoms/skeleton';
-import Empty from '../molecules/empty';
-import Pagination, {
+import { Skeleton } from '../atoms/skeleton';
+import { Empty } from '../molecules/empty';
+import {
+  Pagination,
   type Props as PaginationProps,
 } from '../molecules/pagination';
 
@@ -295,4 +296,4 @@ const Table = <T,>({
   );
 };
 
-export default Table;
+export { Table };

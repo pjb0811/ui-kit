@@ -56,4 +56,4 @@ const Spin = ({ spinning, className, children, ...props }: Props) => {
   );
 };
 
-export default Spin;
+export { Spin };

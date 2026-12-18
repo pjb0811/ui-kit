@@ -1,10 +1,4 @@
-export {
-  default as Config,
-  useConfig,
-  DEFAULT_LOCALE,
-  enUS,
-  koKR,
-} from './config';
+export { Config, useConfig, DEFAULT_LOCALE, enUS, koKR } from './config';
 export { ConfigSnapshotProvider, getRootConfigValue } from './config';
 export type {
   Props as ConfigProps,

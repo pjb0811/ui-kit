@@ -148,7 +148,7 @@ Basic UI building blocks
 | **Tag**            | A small labeled badge for categorising content            | -                                    |
 | **Typography**     | Headings, body text, paragraphs and links                 | `Link`, `Paragraph`, `Text`, `Title` |
 
-> `CodeEditor` is reached through its own subpath — `import CodeEditor from '@jbpark/ui-kit/CodeEditor'`.
+> `CodeEditor` is reached through its own subpath — `import { CodeEditor } from '@jbpark/ui-kit/CodeEditor'`.
 > It is deliberately kept out of the main barrel so CodeMirror stays an opt-in peer dependency.
 
 ### Molecules

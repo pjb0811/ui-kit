@@ -1,5 +1,5 @@
 export {
-  default,
+  Menu,
   type MenuItem,
   type Props,
   type MenuProps,

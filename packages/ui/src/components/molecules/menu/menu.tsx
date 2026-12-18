@@ -6,7 +6,7 @@ import { useControllableState, useRovingFocus } from '@jbpark/use-hooks';
 
 import { cn } from '@repo/ui/utils';
 
-import Item from './item';
+import { Item } from './item';
 
 export interface MenuItem {
   label: React.ReactNode;
@@ -183,4 +183,4 @@ const Menu = ({
   );
 };
 
-export default Menu;
+export { Menu };

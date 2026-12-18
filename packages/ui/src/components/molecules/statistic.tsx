@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { cn } from '@repo/ui/utils';
 
-import Skeleton from '../atoms/skeleton';
+import { Skeleton } from '../atoms/skeleton';
 
 export interface Props extends Omit<
   ComponentProps<'div'>,
@@ -125,4 +125,4 @@ const Statistic = ({
   );
 };
 
-export default Statistic;
+export { Statistic };

@@ -193,20 +193,20 @@ Dropdown 메뉴)는 모두 `z-index: 1000`을 씁니다. 루트를 격리하지 
 모든 컴포넌트는 export 이름과 같은 개별 경로로도 import할 수 있습니다(`Row`/`Col`과 `CodeEditor`는 아래 참고).
 
 ```tsx
-import Button from '@jbpark/ui-kit/Button';
-import Input from '@jbpark/ui-kit/Input';
-import Modal from '@jbpark/ui-kit/Modal';
-import Typography from '@jbpark/ui-kit/Typography';
+import { Button } from '@jbpark/ui-kit/Button';
+import { Input } from '@jbpark/ui-kit/Input';
+import { Modal } from '@jbpark/ui-kit/Modal';
+import { Typography } from '@jbpark/ui-kit/Typography';
 ```
 
-> 이 개별 import 경로들은 전부 default export만 있습니다 — `{ ComponentName }`이
-> 아니라 컴포넌트 자체를 import하세요. 필요한 컴포넌트만 쓸 거라면 루트
+> 개별 경로는 루트 진입점과 같은 이름으로 컴포넌트를 export합니다. 11.0.0부터
+> default export는 없습니다. 필요한 컴포넌트만 쓸 거라면 루트
 > `@jbpark/ui-kit` 대신 개별 경로를 쓰는 걸 권장합니다. 루트 진입점은 organisms
 > 전체(Swiper 포함)를 다시 export하는데, `Swiper`가 `swiper`의 CSS를 사이드
 > 이펙트로 불러오기 때문에 Node/SSR 빌드(예: Astro static build)에서 순수
 > `.css` import를 처리 못 해 빌드가 깨질 수 있습니다.
 
-- `Row`/`Col`은 named export라 개별 경로가 없습니다. 루트에서 `import { Row, Col } from '@jbpark/ui-kit'`로 가져옵니다.
+- `Row`/`Col`은 개별 경로가 없습니다. 루트에서 `import { Row, Col } from '@jbpark/ui-kit'`로 가져옵니다.
 - `CodeEditor`는 반대로 **개별 경로 전용**입니다(`@jbpark/ui-kit/CodeEditor`). CodeMirror가 선택적 peer 의존성이라 루트 진입점에는 포함되지 않습니다.
 - 타입은 루트 진입점에서 가져옵니다: `import type { ButtonProps } from '@jbpark/ui-kit'`.
 
@@ -312,16 +312,10 @@ pnpm run lint
 pnpm run build
 ```
 
-### 컴포넌트 생성
-
-```bash
-pnpm run generate:component
-```
-
 ## 패키지 Exports
 
 - `@jbpark/ui-kit` - 메인 진입점 (`CodeEditor`를 제외한 모든 컴포넌트와 타입, `Config` 등 `providers` export)
-- `@jbpark/ui-kit/<ComponentName>` - 컴포넌트별 개별 경로 (default export만, 위 표의 컴포넌트 이름과 같음)
+- `@jbpark/ui-kit/<ComponentName>` - 컴포넌트별 개별 경로 (위 표의 컴포넌트 이름과 같은 이름으로 export)
 - `@jbpark/ui-kit/utils` - 유틸리티 함수 (`cn`, `renderConditional`)
 - `@jbpark/ui-kit/providers` - Config 프로바이더 및 테마
 - `@jbpark/ui-kit/style.css` - 전역 스타일 (필수)

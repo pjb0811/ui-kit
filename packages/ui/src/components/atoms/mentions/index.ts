@@ -1,2 +1,2 @@
-export { default } from './mentions';
+export { Mentions } from './mentions';
 export type { Option, Props } from './mentions';

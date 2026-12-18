@@ -1,4 +1,4 @@
-export { default as Layout } from './layout';
+export { Layout } from './layout';
 export type {
   Props as LayoutProps,
   ContentProps,
@@ -6,11 +6,11 @@ export type {
   HeaderProps,
   SiderProps,
 } from './layout';
-export { default as Container } from './container';
+export { Container } from './container';
 export type { Props as ContainerProps } from './container';
-export { default as Result } from './result';
+export { Result } from './result';
 export type { Props as ResultProps } from './result';
-export { default as PageHeader } from './page-header';
+export { PageHeader } from './page-header';
 export type { Props as PageHeaderProps } from './page-header';
 export { Row, Col } from './grid';
 export type { RowProps, ColProps } from './grid';

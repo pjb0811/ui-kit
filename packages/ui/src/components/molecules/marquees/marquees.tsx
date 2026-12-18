@@ -11,7 +11,7 @@ import {
 
 import { cn } from '@repo/ui/utils';
 
-import Item, { type ItemProps } from './item';
+import { Item, type ItemProps } from './item';
 
 export interface Props extends React.ComponentPropsWithoutRef<'div'> {
   speed?: number;
@@ -111,4 +111,4 @@ const Marquees = ({
   );
 };
 
-export default Marquees;
+export { Marquees };

@@ -16,4 +16,4 @@ const Text = ({ children, underline, strong, className, ...props }: Props) => {
   );
 };
 
-export default Text;
+export { Text };

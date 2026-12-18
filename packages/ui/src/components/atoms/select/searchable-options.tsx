@@ -131,4 +131,4 @@ const SearchableOptions = ({ emptyText, classNames }: Props) => {
   );
 };
 
-export default SearchableOptions;
+export { SearchableOptions };

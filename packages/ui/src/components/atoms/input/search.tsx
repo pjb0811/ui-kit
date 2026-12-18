@@ -10,7 +10,7 @@ import { cn } from '@repo/ui/utils';
 
 import { input } from '../../../core';
 import { useLocale } from '../../../providers/config';
-import Button from '../button';
+import { Button } from '../button';
 
 const { Input: Core } = input;
 
@@ -159,4 +159,4 @@ const Search = ({
 
 Search.displayName = 'Search';
 
-export default Search;
+export { Search };

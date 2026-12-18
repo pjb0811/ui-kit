@@ -16,7 +16,7 @@ import { useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { formatLocale, useLocale } from '../../providers/config';
-import Button from './button';
+import { Button } from './button';
 
 export interface Props extends Omit<
   ComponentPropsWithRef<'div'>,
@@ -185,4 +185,4 @@ const Rate = ({
   );
 };
 
-export default Rate;
+export { Rate };

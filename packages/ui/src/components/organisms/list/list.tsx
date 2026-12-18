@@ -6,7 +6,7 @@ import { useIntersectionObserver } from '@jbpark/use-hooks';
 
 import { cn, renderConditional } from '@repo/ui/utils';
 
-import Skeleton from '../../atoms/skeleton';
+import { Skeleton } from '../../atoms/skeleton';
 import { Title } from '../../atoms/typography';
 
 export interface Props<T> extends Omit<
@@ -151,4 +151,4 @@ const List = <T,>({
   );
 };
 
-export default List;
+export { List };

@@ -12,7 +12,7 @@ import {
   normalizeOptions,
   warnOnDuplicateOptionValues,
 } from '../option-group';
-import Checkbox from './checkbox';
+import { Checkbox } from './checkbox';
 
 export type { OptionValue };
 
@@ -103,4 +103,4 @@ const Group = ({
   );
 };
 
-export default Group;
+export { Group };

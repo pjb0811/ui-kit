@@ -13,9 +13,9 @@ import { useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { formatLocale, useLocale } from '../../providers/config';
-import Button from '../atoms/button';
-import Input from '../atoms/input';
-import Select from '../atoms/select';
+import { Button } from '../atoms/button';
+import { Input } from '../atoms/input';
+import { Select } from '../atoms/select';
 
 type PageItem = number | 'start-ellipsis' | 'end-ellipsis';
 
@@ -487,4 +487,4 @@ const Pagination = ({
   );
 };
 
-export default Pagination;
+export { Pagination };

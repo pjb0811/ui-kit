@@ -41,4 +41,4 @@ const Form = <T extends Values = Values>({
   );
 };
 
-export default Form;
+export { Form };

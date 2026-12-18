@@ -10,9 +10,9 @@ import { cn } from '@repo/ui/utils';
 
 import { calendar } from '../../core';
 import { useLocale } from '../../providers/config';
-import Button from './button';
-import Popover from './popover';
-import TimePicker from './time-picker';
+import { Button } from './button';
+import { Popover } from './popover';
+import { TimePicker } from './time-picker';
 
 const { Calendar } = calendar;
 
@@ -155,5 +155,5 @@ const DatePicker = ({
   );
 };
 
-export default DatePicker;
+export { DatePicker };
 export type { Props };

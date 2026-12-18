@@ -15,7 +15,7 @@ import { DEFAULT_LOCALE, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { dialog } from '../../core';
-import Button from '../atoms/button';
+import { Button } from '../atoms/button';
 import {
   type ImperativeStack,
   createImperativeStack,
@@ -344,4 +344,4 @@ Modal.warning = (props: StaticProps) =>
 Modal.confirm = (props: StaticProps) =>
   modalStack.render({ mode: 'confirm', ...props });
 
-export default Modal;
+export { Modal };
