@@ -21,6 +21,10 @@ import { Segmented } from '@jbpark/ui-kit';
 
 <SegmentedDemo />
 
+## Forms
+
+With a `name`, the selected option's `value` is submitted. It is left out when the control or the selected option is disabled.
+
 ## Props
 
 | Prop           | Type                                                                                            | Default                 | Description                                      |
@@ -29,6 +33,7 @@ import { Segmented } from '@jbpark/ui-kit';
 | `value`        | `string`                                                                                        | -                       | Controlled selected value.                       |
 | `defaultValue` | `string`                                                                                        | first enabled option    | Initially selected value when uncontrolled.      |
 | `onChange`     | `(value: string) => void`                                                                       | -                       | Called when selection changes.                   |
+| `name` / `form` | `string`                                                                                        | -                       | Submit the selected value with a form.           |
 | `size`         | `'small' \| 'middle' \| 'large'`                                                                | Config size or `middle` | Control density.                                 |
 | `orientation`  | `'horizontal' \| 'vertical'`                                                                    | `'horizontal'`          | Layout and arrow-key direction.                  |
 | `disabled`     | `boolean`                                                                                       | `false`                 | Disable the entire group.                        |

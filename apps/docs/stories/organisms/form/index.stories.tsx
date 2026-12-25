@@ -1,15 +1,23 @@
 import { useRef, useState } from 'react';
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import {
+  AutoComplete,
   Button,
+  Cascader,
   Checkbox,
+  ColorPicker,
   Config,
+  DatePicker,
   Form,
   type FormProps,
   Input,
+  Mentions,
+  Segmented,
   Select,
+  TreeSelect,
 } from '@repo/ui';
 
 const meta: Meta<typeof Form> = {
@@ -259,6 +267,146 @@ export const RegisteredValues: Story = {
         <Button htmlType="submit">Submit</Button>
         <output>{result}</output>
       </Form>
+    );
+  },
+};
+
+const regions = [
+  {
+    value: 'asia',
+    label: 'Asia',
+    children: [{ value: 'seoul', label: 'Seoul' }],
+  },
+];
+
+const entries = (form: HTMLFormElement) => [...new FormData(form).entries()];
+
+const getForm = (canvasElement: HTMLElement) =>
+  within(canvasElement).getByRole<HTMLFormElement>('form');
+
+/** Controls without a native input submit their value through `name`. */
+export const CompositeValues: Story = {
+  render: () => (
+    <form aria-label="Values" className="flex max-w-sm flex-col gap-3">
+      <DatePicker name="late" defaultValue={new Date(2026, 0, 5, 23, 59)} />
+      <DatePicker name="early" defaultValue={new Date(2026, 0, 5, 0, 0)} />
+      <DatePicker
+        name="time"
+        showTime
+        defaultValue={new Date(2026, 0, 5, 9, 30)}
+      />
+      <ColorPicker name="color" defaultValue="#ff0000" />
+      <Cascader
+        name="region"
+        options={regions}
+        defaultValue={['asia', 'seoul']}
+      />
+      <Segmented name="view" options={['List', 'Grid']} />
+      <TreeSelect
+        name="node"
+        nodes={[{ key: 'a', label: 'A' }]}
+        defaultValue="a"
+      />
+      <Mentions name="note" options={[]} defaultValue="Hello" />
+      <AutoComplete name="city" options={[]} defaultValue="Busan" />
+      <Input.TextArea name="memo" defaultValue="Memo" />
+      <Input.Search name="query" defaultValue="ui" />
+      <Input.Number name="amount" label="Amount" defaultValue={3} />
+      <Input.OTP name="code" label="Code" length={4} defaultValue="1234" />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    const form = getForm(canvasElement);
+
+    await expect(entries(form)).toEqual([
+      ['late', '2026-01-05'],
+      ['early', '2026-01-05'],
+      ['time', '2026-01-05T09:30'],
+      ['color', '#ff0000'],
+      ['region', 'asia'],
+      ['region', 'seoul'],
+      ['view', 'List'],
+      ['node', 'a'],
+      ['note', 'Hello'],
+      ['city', 'Busan'],
+      ['memo', 'Memo'],
+      ['query', 'ui'],
+      ['amount', '3'],
+      ['code', '1234'],
+    ]);
+
+    await userEvent.click(within(form).getByRole('button', { name: 'Grid' }));
+    await expect(new FormData(form).get('view')).toBe('Grid');
+
+    await userEvent.click(
+      within(form).getByRole('button', { name: 'Clear selection' }),
+    );
+    await waitFor(() => expect(new FormData(form).has('region')).toBe(false));
+  },
+};
+
+/** Empty and disabled controls are left out of the submission. */
+export const CompositeValuesOmitted: Story = {
+  render: () => (
+    <form aria-label="Values" className="flex max-w-sm flex-col gap-3">
+      <DatePicker name="empty-date" />
+      <Cascader name="empty-region" options={regions} />
+      <DatePicker name="date" disabled defaultValue={new Date(2026, 0, 5)} />
+      <ColorPicker name="color" disabled />
+      <Cascader
+        name="region"
+        disabled
+        options={regions}
+        defaultValue={['asia', 'seoul']}
+      />
+      <Segmented name="view" disabled options={['List', 'Grid']} />
+      <Segmented
+        name="disabled-option"
+        value="Grid"
+        options={['List', { label: 'Grid', value: 'Grid', disabled: true }]}
+      />
+      <fieldset disabled>
+        <ColorPicker name="fieldset-color" />
+      </fieldset>
+      <Segmented options={['Unnamed']} />
+    </form>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(entries(getForm(canvasElement))).toEqual([]);
+  },
+};
+
+const ControlledDate = () => {
+  const [date, setDate] = useState<Date | undefined>(new Date(2026, 0, 5));
+
+  return (
+    <>
+      <form id="outside-form" aria-label="Values" />
+      <DatePicker
+        name="date"
+        form="outside-form"
+        value={date}
+        onChange={setDate}
+      />
+      <Button onClick={() => setDate(new Date(2026, 11, 31))}>
+        Use December 31
+      </Button>
+    </>
+  );
+};
+
+/** A controlled value, submitted with a form the control is not inside. */
+export const CompositeValueControlled: Story = {
+  render: () => <ControlledDate />,
+  play: async ({ canvasElement }) => {
+    const form = getForm(canvasElement);
+
+    await expect(entries(form)).toEqual([['date', '2026-01-05']]);
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Use December 31' }),
+    );
+    await waitFor(() =>
+      expect(entries(form)).toEqual([['date', '2026-12-31']]),
     );
   },
 };
