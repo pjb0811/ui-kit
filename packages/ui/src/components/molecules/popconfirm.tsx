@@ -6,6 +6,7 @@ import { useControllableState } from '@jbpark/use-hooks';
 
 import { cn } from '@repo/ui/utils';
 
+import { useAsyncConfirm } from '../../lib/use-async-confirm';
 import { useLocale } from '../../providers/config';
 import { Button, type Props as ButtonProps } from '../atoms/button';
 import { Popover, type Props as PopoverProps } from '../atoms/popover';
@@ -73,65 +74,26 @@ const Popconfirm = ({
     defaultValue: defaultOpen ?? false,
     onChange: onOpenChange,
   });
-  const [pending, setPending] = React.useState(false);
-  const [failed, setFailed] = React.useState(false);
-  const busy = React.useRef(false);
-  const mounted = React.useRef(false);
-  const generation = React.useRef(0);
+  const { isPending, hasFailed, isBusy, run, clearFailure } = useAsyncConfirm({
+    isActive: open && !disabled,
+    onSuccess: () => setOpen(false),
+    onError: onConfirmError,
+  });
   const descriptionId = React.useId();
   const titleId = React.useId();
 
-  React.useEffect(() => {
-    mounted.current = true;
-
-    return () => {
-      mounted.current = false;
-      generation.current += 1;
-    };
-  }, []);
-
-  React.useEffect(() => {
-    if (!open || disabled) {
-      generation.current += 1;
-    }
-  }, [open, disabled]);
-
   const handleOpenChange = (nextOpen: boolean) => {
-    if (busy.current || (disabled && nextOpen)) {
+    if (isBusy() || (disabled && nextOpen)) {
       return;
     }
 
-    setFailed(false);
+    clearFailure();
     setOpen(nextOpen);
   };
 
-  const handleConfirm = async () => {
-    if (busy.current || disabled) {
-      return;
-    }
-
-    busy.current = true;
-    setPending(true);
-    setFailed(false);
-    const request = generation.current;
-
-    try {
-      await onConfirm?.();
-
-      if (mounted.current && request === generation.current) {
-        setOpen(false);
-      }
-    } catch (error) {
-      if (mounted.current && request === generation.current) {
-        setFailed(true);
-        onConfirmError?.(error);
-      }
-    } finally {
-      busy.current = false;
-
-      if (mounted.current) {
-        setPending(false);
-      }
+  const handleConfirm = () => {
+    if (!disabled) {
+      void run(onConfirm);
     }
   };
 
@@ -147,7 +109,7 @@ const Popconfirm = ({
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       content={
-        <div data-slot="popconfirm" aria-busy={pending} className="space-y-3">
+        <div data-slot="popconfirm" aria-busy={isPending} className="space-y-3">
           <Typography.Title
             level={6}
             id={titleId}
@@ -166,7 +128,7 @@ const Popconfirm = ({
               {description}
             </div>
           )}
-          {failed && (
+          {hasFailed && (
             <div
               role="alert"
               className={cn(
@@ -187,17 +149,17 @@ const Popconfirm = ({
               size="small"
               {...cancelButtonProps}
               htmlType="button"
-              disabled={pending}
+              disabled={isPending}
               className={cn(
                 cancelButtonProps?.className,
                 classNames?.cancel, //
               )}
               onClick={() => {
-                if (busy.current) {
+                if (isBusy()) {
                   return;
                 }
 
-                setFailed(false);
+                clearFailure();
                 setOpen(false);
                 onCancel?.();
               }}
@@ -209,12 +171,12 @@ const Popconfirm = ({
               type="primary"
               {...confirmButtonProps}
               htmlType="button"
-              loading={pending}
+              loading={isPending}
               className={cn(
                 confirmButtonProps?.className,
                 classNames?.confirm, //
               )}
-              onClick={() => void handleConfirm()}
+              onClick={handleConfirm}
             >
               {confirmText}
             </Button>
