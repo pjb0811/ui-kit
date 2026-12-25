@@ -41,9 +41,26 @@ Modal.confirm({
 Modal.success({ title: 'Saved.' });
 ```
 
+### Asynchronous actions
+
+Return a promise from `onOk` to keep the modal open while the action runs. The OK button shows a loading state, and Cancel, Escape, the close button and the mask are ignored until the promise settles. The modal closes when it resolves. When it rejects, the modal stays open, shows `errorMessage`, and calls `onOkError`; pressing OK again retries.
+
+```tsx
+Modal.confirm({
+  title: 'Delete this item?',
+  errorMessage: 'The item was not deleted. Please try again.',
+  onOk: () => deleteItem(id),
+  onOkError: reportError,
+});
+```
+
+An `onOk` that returns no promise closes the modal right away. If it opens another modal, both are handled independently. In a controlled modal, `open` belongs to you, so the returned value is not used.
+
+### Closing and removal
+
 Normal dismissal keeps the modal mounted until its closing animation finishes, including custom transition durations. `onOpenChangeComplete(open)` runs after an opening or closing animation completes; `false` indicates a completed close. For a controlled modal, keep the component mounted while changing `open` to `false` so its closing animation can finish.
 
-`Modal.destroy(id)` immediately removes a specific one (each call returns an `id`); `Modal.destroyAll()` immediately removes them all, including modals currently closing. These force-removal methods skip the closing animation and do not invoke `onOk`, `onCancel`, or a pending animation-completion callback.
+`Modal.destroy(id)` immediately removes a specific one (each call returns an `id`); `Modal.destroyAll()` immediately removes them all, including modals currently closing. These force-removal methods skip the closing animation and do not invoke `onOk`, `onCancel`, or a pending animation-completion callback. A promise that settles after its modal was removed is ignored, including its rejection.
 
 ## Props
 
@@ -72,5 +89,13 @@ Normal dismissal keeps the modal mounted until its closing animation finishes, i
 | `Modal.info` / `success` / `error` / `warning` | single acknowledge button                  |
 | `Modal.confirm`                                | Cancel + OK                                |
 | `Modal.destroy(id)` / `Modal.destroyAll()`     | immediate removal; skips closing animation |
+
+The imperative methods take the props above, and these:
+
+| Prop           | Type                          | Notes                                                                                      |
+| -------------- | ----------------------------- | ------------------------------------------------------------------------------------------ |
+| `onOk`         | `(() => void) \| (() => Promise<void>)` | a promise keeps the modal open until it settles                                            |
+| `onOkError`    | `(error: unknown) => void`    | called when the promise rejects                                                            |
+| `errorMessage` | `ReactNode`                   | shown after a rejection; defaults to the `Popconfirm.error` text of the `Config` locale |
 
 Each imperative status renders a matching icon next to the title. `Modal.info` / `success` / `error` / `warning` set the `status` axis; `Modal.confirm` is a separate interaction mode (two-button footer), not a status.

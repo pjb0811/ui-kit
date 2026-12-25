@@ -15,6 +15,8 @@ import { DEFAULT_LOCALE, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { dialog } from '../../core';
+import { useAsyncConfirm } from '../../lib/use-async-confirm';
+import { useLocale } from '../../providers/config';
 import { Button } from '../atoms/button';
 import {
   type ImperativeStack,
@@ -75,7 +77,20 @@ interface StaticProps extends Props {
   id?: string;
   icon?: React.ReactNode;
   container?: HTMLElement;
+  /**
+   * Return a promise to keep the modal open while it is pending: it closes
+   * once the promise resolves, and stays open with `errorMessage` if it
+   * rejects. Without a promise the modal closes right away.
+   */
+  onOk?: (() => void) | (() => Promise<void>);
+  /** Called with the rejection when the promise from `onOk` rejects. */
+  onOkError?: (error: unknown) => void;
+  /** Shown after the promise from `onOk` rejects. */
+  errorMessage?: React.ReactNode;
 }
+
+const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
+  typeof (value as PromiseLike<unknown> | undefined)?.then === 'function';
 
 const Modal = ({
   open = false,
@@ -202,11 +217,14 @@ const StaticModal = ({
   container,
   icon,
   onOk,
+  onOkError,
+  errorMessage,
   onCancel,
   onOpenChangeComplete,
   ...props
 }: StaticProps & { id: string }): React.ReactPortal | null => {
   const { locale } = useConfig();
+  const localeText = useLocale();
   const [open, setOpen] = useState(true);
   const closing = useRef(false);
   const resolvedOkText = okText ?? locale.ok ?? DEFAULT_LOCALE.ok;
@@ -216,14 +234,42 @@ const StaticModal = ({
   // semantic state comes from `status`.
   const isConfirm = mode === 'confirm';
 
-  const closeModal = (callback?: () => void) => {
-    if (closing.current) {
+  const closeModal = () => {
+    closing.current = true;
+    setOpen(false);
+  };
+
+  const { isPending, hasFailed, isBusy, run } = useAsyncConfirm({
+    isActive: open,
+    onSuccess: closeModal,
+    onError: onOkError,
+  });
+
+  const handleCancel = () => {
+    if (closing.current || isBusy()) {
       return;
     }
 
-    closing.current = true;
-    setOpen(false);
-    callback?.();
+    closeModal();
+    onCancel?.();
+  };
+
+  const handleOk = () => {
+    if (closing.current || isBusy()) {
+      return;
+    }
+
+    // Closes before calling `onOk`, so a synchronous `onOk` that throws still
+    // closes the modal. A returned promise reopens it in the same render.
+    closeModal();
+
+    const result: unknown = onOk?.();
+
+    if (isPromiseLike(result)) {
+      closing.current = false;
+      setOpen(true);
+      void run(() => result);
+    }
   };
 
   const footer = isConfirm ? (
@@ -231,14 +277,16 @@ const StaticModal = ({
       <Button
         variant="outlined"
         className="col-span-2"
-        onClick={() => closeModal(onCancel)}
+        disabled={isPending}
+        onClick={handleCancel}
       >
         {resolvedCancelText}
       </Button>
       <Button
         type="primary"
         className="col-span-3"
-        onClick={() => closeModal(onOk)}
+        loading={isPending}
+        onClick={handleOk}
       >
         {resolvedOkText}
       </Button>
@@ -250,7 +298,8 @@ const StaticModal = ({
         'grow',
         //
       )}
-      onClick={() => closeModal(onOk)}
+      loading={isPending}
+      onClick={handleOk}
     >
       {resolvedOkText}
     </Button>
@@ -289,7 +338,7 @@ const StaticModal = ({
         </p>
       }
       container={container}
-      onCancel={() => closeModal(onCancel)}
+      onCancel={handleCancel}
       {...props}
       onOpenChangeComplete={open => {
         if (!open) {
@@ -300,6 +349,11 @@ const StaticModal = ({
       }}
     >
       {content}
+      {hasFailed && (
+        <div role="alert" className="mt-3 text-sm text-destructive">
+          {errorMessage ?? localeText.Popconfirm.error}
+        </div>
+      )}
     </Modal>,
     modalStack.getRootElement(container)!,
   );
