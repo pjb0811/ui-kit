@@ -27,6 +27,13 @@ interface Props extends Pick<
   disabled?: boolean;
   /** Pick a local date and time together. Optionally configure the minute interval. */
   showTime?: boolean | { minuteStep?: number };
+  /**
+   * Submits the value under this name with the surrounding form, in local time:
+   * `YYYY-MM-DD`, or `YYYY-MM-DDTHH:mm` with `showTime`. An empty value is left out.
+   */
+  name?: string;
+  /** The id of the form to submit with, when the control is outside it. */
+  form?: string;
   onChange?: (date: Date | undefined) => void;
 }
 
@@ -42,6 +49,8 @@ const DatePicker = ({
   className,
   disabled,
   showTime = false,
+  name,
+  form,
   onChange: _onChange = () => {},
   ...triggerProps
 }: Props) => {
@@ -87,71 +96,82 @@ const DatePicker = ({
   };
 
   return (
-    <Popover
-      placement="bottomLeft"
-      open={open}
-      onOpenChange={handleOpenChange}
-      content={
-        <>
-          <Calendar
-            mode="single"
-            selected={showTime ? draftDate : value}
-            onSelect={date => {
-              if (showTime) {
-                setDraftDate(date);
-              } else {
-                onChange(date);
-                setOpen(false);
-              }
-            }}
-          />
-          {showTime && (
-            <div className="flex flex-col gap-3 border-t border-border p-3">
-              <TimePicker
-                label={localeText.DatePicker.time}
-                value={draftTime}
-                onChange={time => setDraftTime(time ?? '')}
-                minuteStep={minuteStep}
-                allowClear={false}
-                size="small"
-              />
-              <div className="flex justify-end gap-2">
-                <Button size="small" onClick={() => setOpen(false)}>
-                  {localeText.cancel}
-                </Button>
-                <Button
-                  type="primary"
+    <>
+      {name && value && (
+        <input
+          type="hidden"
+          name={name}
+          form={form}
+          disabled={disabled}
+          value={format(value, showTime ? "yyyy-MM-dd'T'HH:mm" : 'yyyy-MM-dd')}
+        />
+      )}
+      <Popover
+        placement="bottomLeft"
+        open={open}
+        onOpenChange={handleOpenChange}
+        content={
+          <>
+            <Calendar
+              mode="single"
+              selected={showTime ? draftDate : value}
+              onSelect={date => {
+                if (showTime) {
+                  setDraftDate(date);
+                } else {
+                  onChange(date);
+                  setOpen(false);
+                }
+              }}
+            />
+            {showTime && (
+              <div className="flex flex-col gap-3 border-t border-border p-3">
+                <TimePicker
+                  label={localeText.DatePicker.time}
+                  value={draftTime}
+                  onChange={time => setDraftTime(time ?? '')}
+                  minuteStep={minuteStep}
+                  allowClear={false}
                   size="small"
-                  disabled={!draftDate || !draftTime}
-                  onClick={handleConfirm}
-                >
-                  {localeText.ok}
-                </Button>
+                />
+                <div className="flex justify-end gap-2">
+                  <Button size="small" onClick={() => setOpen(false)}>
+                    {localeText.cancel}
+                  </Button>
+                  <Button
+                    type="primary"
+                    size="small"
+                    disabled={!draftDate || !draftTime}
+                    onClick={handleConfirm}
+                  >
+                    {localeText.ok}
+                  </Button>
+                </div>
               </div>
-            </div>
-          )}
-        </>
-      }
-    >
-      <Button
-        {...triggerProps}
-        icon={<CalendarIcon />}
-        data-empty={!value}
-        disabled={disabled}
-        className={cn(
-          'w-full justify-start text-left font-normal',
-          'data-[empty=true]:text-muted-foreground',
-          className,
-          //
-        )}
+            )}
+          </>
+        }
       >
-        {value
-          ? format(value, showTime ? 'PPP HH:mm' : 'PPP', {
-              locale: localeText.DatePicker.dateLocale,
-            })
-          : placeholder}
-      </Button>
-    </Popover>
+        <Button
+          {...triggerProps}
+          icon={<CalendarIcon />}
+          data-empty={!value}
+          disabled={disabled}
+          className={cn(
+            'w-full justify-start text-left font-normal',
+            'data-[empty=true]:text-muted-foreground',
+            className,
+            //
+          )}
+        >
+          {value
+            ? format(value, showTime ? 'PPP HH:mm' : 'PPP', {
+                locale: localeText.DatePicker.dateLocale,
+              })
+            : placeholder}
+        </Button>
+      </Popover>
+    </>
   );
 };
 

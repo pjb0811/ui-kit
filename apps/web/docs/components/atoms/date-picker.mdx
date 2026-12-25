@@ -23,6 +23,10 @@ import { DatePicker } from '@jbpark/ui-kit';
 
 <DatePickerDemo />
 
+## Forms
+
+With a `name`, the value is submitted in local time as `YYYY-MM-DD`, or as `YYYY-MM-DDTHH:mm` with `showTime`. An empty or disabled DatePicker is left out. `form` names a form the control is not inside.
+
 ## Props
 
 | Prop           | Type                                 | Default         |
@@ -33,6 +37,7 @@ import { DatePicker } from '@jbpark/ui-kit';
 | `disabled`     | `boolean`                            | -               |
 | `showTime`     | `boolean \| { minuteStep?: number }` | `false`         |
 | `onChange`     | `(date: Date \| undefined) => void`  | -               |
+| `name` / `form` | `string`                             | -               |
 | `className`    | `string`                             | -               |
 
 Works both controlled (pass `value` + `onChange`) and uncontrolled (pass

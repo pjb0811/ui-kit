@@ -36,6 +36,10 @@ export interface Props extends Omit<
   /** Clicking the selected item keeps it selected. */
   onChange?: (value: string) => void;
   size?: ComponentSize;
+  /** Submits the value under this name with the surrounding form. */
+  name?: string;
+  /** The id of the form to submit with, when the control is outside it. */
+  form?: string;
   classNames?: {
     item?: string;
     activeItem?: string;
@@ -48,6 +52,8 @@ const Segmented = ({
   defaultValue,
   onChange,
   size,
+  name,
+  form,
   className,
   classNames,
   disabled,
@@ -66,6 +72,9 @@ const Segmented = ({
     defaultValue ?? firstEnabled,
   );
   const selectedValue = value !== undefined ? value : internalValue;
+  const isSelectedDisabled = normalizedOptions.find(
+    option => option.value === selectedValue,
+  )?.disabled;
   const { componentSize } = useConfig();
   const resolvedSize = size ?? componentSize ?? 'middle';
 
@@ -84,43 +93,54 @@ const Segmented = ({
   };
 
   return (
-    <ToggleGroup
-      {...props}
-      data-slot="segmented"
-      disabled={disabled}
-      orientation={orientation}
-      value={selectedValue === undefined ? [] : [selectedValue]}
-      onValueChange={handleValueChange}
-      className={cn(
-        `inline-flex w-fit gap-0.5 rounded-lg bg-muted p-1
-        data-[orientation=vertical]:flex-col`,
-        className,
-        //
+    <>
+      {name && selectedValue !== undefined && (
+        <input
+          type="hidden"
+          name={name}
+          form={form}
+          disabled={disabled || isSelectedDisabled}
+          value={selectedValue}
+        />
       )}
-    >
-      {normalizedOptions.map(option => (
-        <Toggle
-          key={option.value}
-          value={option.value}
-          disabled={option.disabled}
-          className={cn(
-            `inline-flex items-center justify-center gap-1.5 rounded-md
-            font-medium whitespace-nowrap text-muted-foreground outline-none
-            hover:text-foreground focus-visible:ring-[3px]
-            focus-visible:ring-ring/50 disabled:cursor-not-allowed
-            disabled:opacity-50 data-pressed:bg-background
-            data-pressed:text-foreground data-pressed:shadow-xs`,
-            sizeClasses[resolvedSize],
-            classNames?.item,
-            selectedValue === option.value && classNames?.activeItem,
-            //
-          )}
-        >
-          {option.icon}
-          {option.label}
-        </Toggle>
-      ))}
-    </ToggleGroup>
+      <ToggleGroup
+        {...props}
+        data-slot="segmented"
+        disabled={disabled}
+        orientation={orientation}
+        value={selectedValue === undefined ? [] : [selectedValue]}
+        onValueChange={handleValueChange}
+        className={cn(
+          `inline-flex w-fit gap-0.5 rounded-lg bg-muted p-1
+          data-[orientation=vertical]:flex-col`,
+          className,
+          //
+        )}
+      >
+        {normalizedOptions.map(option => (
+          <Toggle
+            key={option.value}
+            value={option.value}
+            disabled={option.disabled}
+            className={cn(
+              `inline-flex items-center justify-center gap-1.5 rounded-md
+              font-medium whitespace-nowrap text-muted-foreground outline-none
+              hover:text-foreground focus-visible:ring-[3px]
+              focus-visible:ring-ring/50 disabled:cursor-not-allowed
+              disabled:opacity-50 data-pressed:bg-background
+              data-pressed:text-foreground data-pressed:shadow-xs`,
+              sizeClasses[resolvedSize],
+              classNames?.item,
+              selectedValue === option.value && classNames?.activeItem,
+              //
+            )}
+          >
+            {option.icon}
+            {option.label}
+          </Toggle>
+        ))}
+      </ToggleGroup>
+    </>
   );
 };
 
