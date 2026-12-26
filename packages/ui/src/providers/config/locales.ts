@@ -85,6 +85,7 @@ export const enUS: ResolvedLocale = {
   },
   Tabs: { list: 'Tabs' },
   TimePicker: { clear: 'Clear time' },
+  Toast: { region: 'Notifications' },
   Tour: {
     previous: 'Previous',
     next: 'Next',
@@ -194,6 +195,7 @@ export const koKR: ResolvedLocale = {
   },
   Tabs: { list: '탭' },
   TimePicker: { clear: '시간 지우기' },
+  Toast: { region: '알림' },
   Tour: {
     previous: '이전',
     next: '다음',

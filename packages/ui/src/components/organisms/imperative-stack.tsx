@@ -45,6 +45,8 @@ export interface ImperativeStackOptions<
    * attached to the document; the factory appends it to the target
    * container itself. Called once per distinct container. */
   createRootElement: () => HTMLElement;
+  /** Refresh attributes on the resolved container's shared root when showing an item. */
+  updateRootElement?: (root: HTMLElement) => void;
   /** Renders one stack entry — typically each caller's "Static<Thing>"
    * component, which owns its own createPortal(..., getRootElement()).
    * `index` is the entry's position in its container's stack, oldest first. */
@@ -55,6 +57,7 @@ export function createImperativeStack<
   TProps extends { id?: string; container?: HTMLElement },
 >({
   createRootElement,
+  updateRootElement,
   StackItem,
 }: ImperativeStackOptions<TProps>): ImperativeStack<TProps> {
   const containerStates = new Map<HTMLElement, ContainerState<TProps>>();
@@ -144,6 +147,7 @@ export function createImperativeStack<
     // just `document.body` sitting as an unthemed sibling of it.
     const targetContainer = resolveContainer(props.container);
     const rootElement = getRootElement(targetContainer)!;
+    updateRootElement?.(rootElement);
 
     if (!reactRoots.has(targetContainer)) {
       const root = createRoot(rootElement);
@@ -160,11 +164,17 @@ export function createImperativeStack<
   };
 
   const update = (id: string, next: (current: TProps) => TProps): boolean => {
-    for (const state of containerStates.values()) {
+    for (const [container, state] of containerStates) {
       const index = state.stack.findIndex(item => item.id === id);
 
       if (index === -1) {
         continue;
+      }
+
+      const rootElement = rootElements.get(container);
+
+      if (rootElement) {
+        updateRootElement?.(rootElement);
       }
 
       state.stack = state.stack.map((item, position) =>

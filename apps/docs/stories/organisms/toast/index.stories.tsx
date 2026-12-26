@@ -1,7 +1,10 @@
+import { useState } from 'react';
+
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button, Config, Toast } from '@repo/ui';
+import { enUS, koKR } from '@repo/ui/providers';
 
 const placements = [
   'top-start',
@@ -320,5 +323,44 @@ export const RTL: Story = {
       window.innerWidth / 2,
     );
     reset();
+  },
+};
+
+const RegionLocaleExample = () => {
+  const [locale, setLocale] = useState(enUS);
+
+  return (
+    <Config locale={locale}>
+      <Button onClick={() => setLocale(koKR)}>한국어</Button>
+      <Button
+        onClick={() =>
+          Toast.info('Example toast', { container: document.body, duration: 0 })
+        }
+      >
+        Show toast
+      </Button>
+    </Config>
+  );
+};
+
+export const RegionLocale: Story = {
+  render: () => <RegionLocaleExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+
+    reset();
+    try {
+      Toast.info('Default toast', { container: document.body, duration: 0 });
+      const region = await page.findByRole('region', { name: 'Notifications' });
+
+      await userEvent.click(canvas.getByRole('button', { name: '한국어' }));
+      await userEvent.click(canvas.getByRole('button', { name: 'Show toast' }));
+
+      const localized = await page.findByRole('region', { name: '알림' });
+      await expect(localized).toBe(region);
+    } finally {
+      reset();
+    }
   },
 };
