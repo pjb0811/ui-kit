@@ -1,5 +1,13 @@
 # @repo/ui
 
+## 11.1.0
+
+### Minor Changes
+
+- 8d754f1: Add `Locale.Toast.region` so the imperative toast region follows the root Config locale, including when a later toast reuses an existing region.
+- 752d440: List: add `scroll.error` for failed infinite-scroll fetches. While it is set, `List` stops calling `next()` by itself and shows a message with a retry button (or the node you pass) instead of repeating the failed fetch in a loop. Set it when a fetch fails and clear it when the next one starts; without it, `List` behaves as before.
+- 8ff9587: Modal: the imperative methods (`Modal.confirm`, `info`, `success`, `error`, `warning`) wait for a promise returned from `onOk`. While it is pending the modal stays open with a loading OK button; it closes when the promise resolves, and stays open with `errorMessage` when it rejects, so the user can retry. The new `onOkError` receives the rejection. An `onOk` that already returned a promise used to close the modal immediately; one that returns nothing still does.
+
 ## 11.0.0
 
 ### Major Changes
