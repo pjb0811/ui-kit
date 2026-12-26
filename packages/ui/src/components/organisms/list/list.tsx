@@ -6,6 +6,8 @@ import { useIntersectionObserver } from '@jbpark/use-hooks';
 
 import { cn, renderConditional } from '@repo/ui/utils';
 
+import { useLocale } from '../../../providers/config';
+import { Button } from '../../atoms/button';
 import { Skeleton } from '../../atoms/skeleton';
 import { Title } from '../../atoms/typography';
 
@@ -31,11 +33,19 @@ export interface Props<T> extends Omit<
     loader?: React.ReactNode;
     options?: IntersectionObserverInit;
     /**
-     * Called when more items should be fetched. `List` tracks in-flight
-     * requests via `loading` — the caller MUST flip `loading` back to
-     * `false` when the fetch settles, including on failure/rejection.
-     * If `loading` never becomes `false` again after a failed fetch,
-     * `List` will stop calling `next()` for subsequent intersections.
+     * Set when the last fetch failed, and clear it when the next one starts.
+     * While it is set, `List` stops calling `next()` by itself and shows a
+     * message with a retry button. A node other than `true` replaces that
+     * row, so it has to offer its own way to retry.
+     */
+    error?: React.ReactNode;
+    /**
+     * Called when more items should be fetched: when the end of the list is
+     * in view, and when the retry button is pressed. `List` tracks in-flight
+     * requests via `loading`, so the caller MUST flip `loading` back to
+     * `false` when the fetch settles, including on failure. `List` keeps
+     * calling `next()` while the end stays in view, so a failed fetch must
+     * also set `error`, or it is repeated right away.
      */
     next: () => void;
   };
@@ -60,6 +70,7 @@ const List = <T,>({
   itemKey,
   ...props
 }: Props<T>) => {
+  const localeText = useLocale();
   const [loaderRef, { isIntersecting }] = useIntersectionObserver({
     threshold: 0,
     root: null,
@@ -73,13 +84,19 @@ const List = <T,>({
   // to avoid firing `next()` again for the same in-flight request before
   // the caller's `loading` has had a chance to become true.
   const fetchingRef = useRef(false);
+  const hasScrollError = Boolean(scroll?.error) && !scroll?.loading;
+
+  const handleRetry = () => {
+    fetchingRef.current = true;
+    scroll?.next();
+  };
 
   useEffect(() => {
     if (!scroll) {
       return;
     }
 
-    if (scroll.loading) {
+    if (scroll.loading || scroll.error) {
       fetchingRef.current = false;
       return;
     }
@@ -131,7 +148,7 @@ const List = <T,>({
       ))}
       <div className={cn(classNames?.header)}>{header}</div>
       <div role="list" className={cn('space-y-2', classNames?.body)}>
-        {!data?.length && empty
+        {!data?.length && empty && !hasScrollError
           ? empty
           : data?.map((item, i) => (
               <div role="listitem" key={itemKey ? itemKey(item, i) : i}>
@@ -142,6 +159,22 @@ const List = <T,>({
           <div role="presentation">
             {scroll?.loader ?? (
               <Skeleton.Node count={10} gap={10} {...loaderProps} />
+            )}
+          </div>
+        )}
+        {hasScrollError && (
+          <div role="presentation" data-slot="list-error">
+            {scroll?.error === true ? (
+              <div className="flex items-center justify-center gap-3 p-2">
+                <span role="alert" className="text-sm text-muted-foreground">
+                  {localeText.loadFailed}
+                </span>
+                <Button size="small" variant="outlined" onClick={handleRetry}>
+                  {localeText.retry}
+                </Button>
+              </div>
+            ) : (
+              scroll?.error
             )}
           </div>
         )}

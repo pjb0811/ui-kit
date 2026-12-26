@@ -33,10 +33,32 @@ Provide `scroll` to load more as the user reaches the end. `List` calls `next()`
   scroll={{
     hasMore,
     loading,
+    error: failed,
     next: fetchMore,
   }}
 />;
 ```
+
+### Failed fetches
+
+`List` keeps calling `next()` while the end of the list stays in view, so that pages shorter than the viewport fill it. A failed fetch leaves the end in view too, so set `scroll.error` when a fetch fails. Without it, the fetch is repeated right away for as long as it fails.
+
+```tsx
+const fetchMore = async () => {
+  setFailed(false);
+  setLoading(true);
+
+  try {
+    await loadNextPage();
+  } catch {
+    setFailed(true);
+  } finally {
+    setLoading(false);
+  }
+};
+```
+
+While `error` is set, `List` stops loading by itself. With `true` it shows a message and a retry button that calls `next()`; the text comes from the `loadFailed` and `retry` keys of the `Config` locale. Any other node replaces that row and has to offer its own way to retry. Clearing `error` resumes automatic loading.
 
 ## Props
 
@@ -52,7 +74,7 @@ Provide `scroll` to load more as the user reaches the end. `List` calls `next()`
 | `loading`     | `boolean` (renders skeletons)                           | -       |
 | `loader`      | `ReactNode` (custom loading node)                       | -       |
 | `loaderProps` | `ComponentProps<typeof Skeleton>`                       | -       |
-| `scroll`      | `{ hasMore; loading; next; loader?; options? }`         | -       |
+| `scroll`      | `{ hasMore; loading; next; error?; loader?; options? }` | -       |
 | `classNames`  | `{ title?; header?; body? }`                            | -       |
 | `className`   | `string`                                                | -       |
 
