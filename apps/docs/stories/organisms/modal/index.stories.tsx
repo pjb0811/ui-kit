@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button, Modal } from '@repo/ui';
 
@@ -295,6 +295,158 @@ export const ClosingLifecycle: Story = {
     } finally {
       Modal.destroyAll();
     }
+  },
+};
+
+const onAsyncOk = fn();
+const onAsyncCancel = fn();
+const onAsyncError = fn();
+
+// A promise the story settles by hand, one per `onOk` call.
+let settle: { resolve: () => void; reject: (error: Error) => void };
+
+const showAsyncConfirm = () =>
+  Modal.confirm({
+    title: 'Delete the project?',
+    okText: 'Delete',
+    cancelText: 'Keep',
+    closable: true,
+    maskClosable: true,
+    errorMessage: 'The project was not deleted.',
+    onOk: () => {
+      onAsyncOk();
+
+      return new Promise<void>((resolve, reject) => {
+        settle = { resolve, reject };
+      });
+    },
+    onOkError: onAsyncError,
+    onCancel: onAsyncCancel,
+  });
+
+export const AsyncConfirm: Story = {
+  render: () => <Button onClick={showAsyncConfirm}>Delete project</Button>,
+  beforeEach: () => {
+    onAsyncOk.mockClear();
+    onAsyncCancel.mockClear();
+    onAsyncError.mockClear();
+
+    return () => Modal.destroyAll();
+  },
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const openConfirm = async () => {
+      await userEvent.click(
+        canvas.getByRole('button', { name: 'Delete project' }),
+      );
+
+      return body.findByRole('dialog');
+    };
+    const expectClosed = () =>
+      waitFor(() => expect(body.queryByRole('dialog')).toBeNull());
+
+    await step('Stays open and ignores presses while pending', async () => {
+      const dialog = await openConfirm();
+      const ok = within(dialog).getByRole('button', { name: 'Delete' });
+
+      await userEvent.click(ok);
+      await expect(ok).toHaveAttribute('aria-busy', 'true');
+      await expect(
+        within(dialog).getByRole('button', { name: 'Keep' }),
+      ).toBeDisabled();
+
+      ok.click();
+      await userEvent.keyboard('{Escape}');
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Close' }),
+      );
+      await expect(body.getByRole('dialog')).toBeInTheDocument();
+      await expect(dialog).not.toHaveAttribute('data-ending-style');
+      await expect(onAsyncOk).toHaveBeenCalledTimes(1);
+      await expect(onAsyncCancel).not.toHaveBeenCalled();
+    });
+
+    await step('Shows a rejection and closes after a retry', async () => {
+      const dialog = body.getByRole('dialog');
+      const ok = within(dialog).getByRole('button', { name: 'Delete' });
+      const error = new Error('offline');
+
+      settle.reject(error);
+      await expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+        'The project was not deleted.',
+      );
+      await expect(onAsyncError).toHaveBeenCalledTimes(1);
+      await expect(onAsyncError).toHaveBeenCalledWith(error);
+
+      await userEvent.click(ok);
+      await expect(within(dialog).queryByRole('alert')).toBeNull();
+      await expect(onAsyncOk).toHaveBeenCalledTimes(2);
+      settle.resolve();
+      await expectClosed();
+      await expect(onAsyncCancel).not.toHaveBeenCalled();
+    });
+
+    await step('Cancels after a rejection', async () => {
+      const dialog = await openConfirm();
+      const ok = within(dialog).getByRole('button', { name: 'Delete' });
+
+      await userEvent.click(ok);
+      settle.reject(new Error('offline'));
+      await within(dialog).findByRole('alert');
+      // Focus stays on the button through the loading state, ready to retry.
+      await expect(ok).toHaveFocus();
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Keep' }),
+      );
+      await expectClosed();
+      await expect(onAsyncCancel).toHaveBeenCalledTimes(1);
+    });
+
+    await step('Ignores a promise that settles after destroy', async () => {
+      const dialog = await openConfirm();
+
+      onAsyncError.mockClear();
+      await userEvent.click(
+        within(dialog).getByRole('button', { name: 'Delete' }),
+      );
+      Modal.destroyAll();
+      await expectClosed();
+      settle.reject(new Error('too late'));
+      await new Promise(resolve => setTimeout(resolve, 50));
+      await expect(onAsyncError).not.toHaveBeenCalled();
+      await expect(body.queryByRole('dialog')).toBeNull();
+    });
+  },
+};
+
+// A synchronous `onOk` closes its modal right away, also when it opens the next one.
+export const SyncConfirmChain: Story = {
+  render: () => (
+    <Button
+      onClick={() =>
+        Modal.confirm({
+          title: 'Step one',
+          okText: 'Next',
+          // Returns the new modal's id, which is not a promise to wait for.
+          onOk: () => Modal.info({ title: 'Step two', okText: 'Finish' }),
+        })
+      }
+    >
+      Start
+    </Button>
+  ),
+  beforeEach: () => () => Modal.destroyAll(),
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(
+      within(canvasElement).getByRole('button', { name: 'Start' }),
+    );
+    await userEvent.click(await body.findByRole('button', { name: 'Next' }));
+    await waitFor(() => expect(body.queryByText('Step one')).toBeNull());
+    await userEvent.click(await body.findByRole('button', { name: 'Finish' }));
+    await waitFor(() => expect(body.queryByRole('dialog')).toBeNull());
   },
 };
 
