@@ -174,6 +174,7 @@ export interface Locale {
   };
   Tabs?: { list?: string };
   TimePicker?: { clear?: string };
+  Toast?: { region?: string };
   Tour?: {
     previous?: string;
     next?: string;

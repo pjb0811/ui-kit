@@ -13,7 +13,11 @@ import {
   X,
 } from 'lucide-react';
 
-import { DEFAULT_LOCALE, useConfig } from '@repo/ui/providers';
+import {
+  DEFAULT_LOCALE,
+  getRootConfigValue,
+  useConfig,
+} from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { Button } from '../atoms/button';
@@ -210,10 +214,6 @@ const createRootElement = (placement: Placement) => () => {
   const [vertical, horizontal = 'center'] = placement.split('-');
 
   el.setAttribute('role', 'region');
-  // Plain DOM, created outside any React tree — no Config to read a
-  // locale override from until #226 gives the imperative stack a way
-  // to inherit one.
-  el.setAttribute('aria-label', 'Notifications');
   el.dataset.slot = 'toast-stack';
   el.dataset.placement = placement;
   el.style.zIndex = '10000';
@@ -246,6 +246,13 @@ const stacks = Object.fromEntries(
     placement,
     createImperativeStack<StackEntry>({
       createRootElement: createRootElement(placement),
+      updateRootElement: root => {
+        const label =
+          getRootConfigValue()?.locale.Toast?.region ??
+          DEFAULT_LOCALE.Toast.region;
+
+        root.setAttribute('aria-label', label);
+      },
       StackItem: StaticToast,
     }),
   ]),
