@@ -23,21 +23,21 @@ import { Segmented } from '@jbpark/ui-kit';
 
 ## Forms
 
-With a `name`, the selected option's `value` is submitted. It is left out when the control or the selected option is disabled.
+With a `name`, the selected option's `value` is submitted. It is left out when the control or the selected option is disabled, or when the value matches no option.
 
 ## Props
 
-| Prop           | Type                                                                                            | Default                 | Description                                      |
-| -------------- | ----------------------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------ |
-| `options`      | `readonly (string \| { label: string; value: string; icon?: ReactNode; disabled?: boolean })[]` | required                | Choices in display order. Values must be unique. |
-| `value`        | `string`                                                                                        | -                       | Controlled selected value.                       |
-| `defaultValue` | `string`                                                                                        | first enabled option    | Initially selected value when uncontrolled.      |
-| `onChange`     | `(value: string) => void`                                                                       | -                       | Called when selection changes.                   |
+| Prop            | Type                                                                                            | Default                 | Description                                      |
+| --------------- | ----------------------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------ |
+| `options`       | `readonly (string \| { label: string; value: string; icon?: ReactNode; disabled?: boolean })[]` | required                | Choices in display order. Values must be unique. |
+| `value`         | `string`                                                                                        | -                       | Controlled selected value.                       |
+| `defaultValue`  | `string`                                                                                        | first enabled option    | Initially selected value when uncontrolled.      |
+| `onChange`      | `(value: string) => void`                                                                       | -                       | Called when selection changes.                   |
 | `name` / `form` | `string`                                                                                        | -                       | Submit the selected value with a form.           |
-| `size`         | `'small' \| 'middle' \| 'large'`                                                                | Config size or `middle` | Control density.                                 |
-| `orientation`  | `'horizontal' \| 'vertical'`                                                                    | `'horizontal'`          | Layout and arrow-key direction.                  |
-| `disabled`     | `boolean`                                                                                       | `false`                 | Disable the entire group.                        |
-| `className`    | `string`                                                                                        | -                       | Root class.                                      |
-| `classNames`   | `{ item?: string; activeItem?: string }`                                                        | -                       | Item classes.                                    |
+| `size`          | `'small' \| 'middle' \| 'large'`                                                                | Config size or `middle` | Control density.                                 |
+| `orientation`   | `'horizontal' \| 'vertical'`                                                                    | `'horizontal'`          | Layout and arrow-key direction.                  |
+| `disabled`      | `boolean`                                                                                       | `false`                 | Disable the entire group.                        |
+| `className`     | `string`                                                                                        | -                       | Root class.                                      |
+| `classNames`    | `{ item?: string; activeItem?: string }`                                                        | -                       | Item classes.                                    |
 
 Supply `aria-label` or `aria-labelledby` so assistive technology can identify the group. The selected value cannot be cleared by clicking it again. When there are no enabled options, the group starts without a selection. Segmented also accepts Base UI Toggle Group root props such as `dir`, `loopFocus`, and `ref`.

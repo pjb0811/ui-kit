@@ -36,7 +36,10 @@ export interface Props extends Omit<
   /** Clicking the selected item keeps it selected. */
   onChange?: (value: string) => void;
   size?: ComponentSize;
-  /** Submits the value under this name with the surrounding form. */
+  /**
+   * Submits the selected option's value under this name with the surrounding
+   * form. A value that matches no option is left out.
+   */
   name?: string;
   /** The id of the form to submit with, when the control is outside it. */
   form?: string;
@@ -72,9 +75,9 @@ const Segmented = ({
     defaultValue ?? firstEnabled,
   );
   const selectedValue = value !== undefined ? value : internalValue;
-  const isSelectedDisabled = normalizedOptions.find(
+  const selectedOption = normalizedOptions.find(
     option => option.value === selectedValue,
-  )?.disabled;
+  );
   const { componentSize } = useConfig();
   const resolvedSize = size ?? componentSize ?? 'middle';
 
@@ -94,13 +97,13 @@ const Segmented = ({
 
   return (
     <>
-      {name && selectedValue !== undefined && (
+      {name && selectedOption && (
         <input
           type="hidden"
           name={name}
           form={form}
-          disabled={disabled || isSelectedDisabled}
-          value={selectedValue}
+          disabled={disabled || selectedOption.disabled}
+          value={selectedOption.value}
         />
       )}
       <ToggleGroup

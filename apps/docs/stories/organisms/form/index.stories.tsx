@@ -345,7 +345,7 @@ export const CompositeValues: Story = {
   },
 };
 
-/** Empty and disabled controls are left out of the submission. */
+/** Empty, disabled and unmatched values are left out of the submission. */
 export const CompositeValuesOmitted: Story = {
   render: () => (
     <form aria-label="Values" className="flex max-w-sm flex-col gap-3">
@@ -365,6 +365,8 @@ export const CompositeValuesOmitted: Story = {
         value="Grid"
         options={['List', { label: 'Grid', value: 'Grid', disabled: true }]}
       />
+      <Segmented name="empty-option" value="" options={['List', 'Grid']} />
+      <Segmented name="unknown-option" value="Table" options={['List']} />
       <fieldset disabled>
         <ColorPicker name="fieldset-color" />
       </fieldset>
