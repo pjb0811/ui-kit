@@ -20,6 +20,10 @@ export interface Props extends Omit<
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Submits the value under this name with the surrounding form. */
+  name?: string;
+  /** The id of the form to submit with, when the control is outside it. */
+  form?: string;
 }
 
 const ColorPicker = ({
@@ -32,6 +36,8 @@ const ColorPicker = ({
   open: _open,
   defaultOpen,
   onOpenChange,
+  name,
+  form,
   ...props
 }: Props) => {
   const [value, setValue] = useControllableState<string>({
@@ -53,49 +59,60 @@ const ColorPicker = ({
   };
 
   return (
-    <Popover
-      placement="bottomLeft"
-      open={open}
-      disabled={disabled}
-      onOpenChange={setOpen}
-      content={<HexColorPicker color={value} onChange={onChange} />}
-    >
-      <div
-        role="button"
-        tabIndex={disabled ? -1 : 0}
-        aria-disabled={disabled}
-        className={cn(
-          'inline-flex items-center',
-          'rounded border p-0.5',
-          disabled && 'cursor-not-allowed opacity-50',
-          className,
-        )}
-        {...props}
-        onKeyDown={e => {
-          if (disabled) {
-            return;
-          }
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            e.currentTarget.click();
-          }
-        }}
+    <>
+      {name && (
+        <input
+          type="hidden"
+          name={name}
+          form={form}
+          disabled={disabled}
+          value={value}
+        />
+      )}
+      <Popover
+        placement="bottomLeft"
+        open={open}
+        disabled={disabled}
+        onOpenChange={setOpen}
+        content={<HexColorPicker color={value} onChange={onChange} />}
       >
         <div
+          role="button"
+          tabIndex={disabled ? -1 : 0}
+          aria-disabled={disabled}
           className={cn(
-            'size-6 rounded border',
-            'shadow-sm',
-            disabled ? 'cursor-not-allowed' : 'cursor-pointer',
+            'inline-flex items-center',
+            'rounded border p-0.5',
+            disabled && 'cursor-not-allowed opacity-50',
+            className,
           )}
-          style={{ backgroundColor: value }}
-        />
-        {showText && (
-          <span className="px-1 font-mono text-sm font-medium">
-            {value.toUpperCase()}
-          </span>
-        )}
-      </div>
-    </Popover>
+          {...props}
+          onKeyDown={e => {
+            if (disabled) {
+              return;
+            }
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              e.currentTarget.click();
+            }
+          }}
+        >
+          <div
+            className={cn(
+              'size-6 rounded border',
+              'shadow-sm',
+              disabled ? 'cursor-not-allowed' : 'cursor-pointer',
+            )}
+            style={{ backgroundColor: value }}
+          />
+          {showText && (
+            <span className="px-1 font-mono text-sm font-medium">
+              {value.toUpperCase()}
+            </span>
+          )}
+        </div>
+      </Popover>
+    </>
   );
 };
 

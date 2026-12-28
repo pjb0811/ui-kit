@@ -37,6 +37,13 @@ export interface Props extends Omit<
   clearLabel?: string;
   emptyText?: string;
   getLevelLabel?: (level: number) => string;
+  /**
+   * Submits the selected path under this name with the surrounding form, as one
+   * entry per level from the root down. Read it with `formData.getAll(name)`.
+   */
+  name?: string;
+  /** The id of the form to submit with, when the control is outside it. */
+  form?: string;
   classNames?: {
     trigger?: string;
     popup?: string;
@@ -78,6 +85,8 @@ const Cascader = ({
   clearLabel: clearLabelProp,
   emptyText: emptyTextProp,
   getLevelLabel = level => `Level ${level}`,
+  name,
+  form,
   className,
   classNames,
   dir,
@@ -160,6 +169,18 @@ const Cascader = ({
           className, //
         )}
       >
+        {name &&
+          hasSelection &&
+          selectedPath.map((part, index) => (
+            <input
+              key={index}
+              type="hidden"
+              name={name}
+              form={form}
+              disabled={disabled}
+              value={part}
+            />
+          ))}
         <Popover
           open={isOpen && !disabled}
           onOpenChange={changeOpen}

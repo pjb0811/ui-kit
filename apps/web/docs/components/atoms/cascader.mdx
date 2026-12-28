@@ -42,11 +42,14 @@ Popover and Select own popup positioning, keyboard navigation, and focus behavio
 
 ## Props
 
+With a `name`, the selected path is submitted as one entry per level, from the root down. Read it with `formData.getAll(name)`. An empty or disabled Cascader is left out.
+
 | Prop                                     | Type                                                              | Default                                   |
 | ---------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------- |
 | `options`                                | `readonly Option[]`                                               | Required                                  |
 | `value` / `defaultValue`                 | `readonly string[]`                                               | Uncontrolled `[]`                         |
 | `onChange`                               | `(path: string[]) => void`                                        | —                                         |
+| `name` / `form`                          | `string`                                                          | —                                         |
 | `disabled`                               | `boolean`                                                         | `false`                                   |
 | `allowClear`                             | `boolean`                                                         | `true`                                    |
 | `placeholder`                            | `string`                                                          | `Choose a path`                           |

@@ -48,6 +48,24 @@ import { Button, Form } from '@jbpark/ui-kit';
 
 A Field's `required` displays a marker and supplies the default for Form.Control. It does not add required constraints to independently integrated Select/Checkbox controls. Disabled Fields disable supported controls; disabled inputs are excluded from native FormData. A read-only text Control remains submitted.
 
+### Values in FormData
+
+Submitting a value and working inside `Form.Field` are separate. These controls submit their value when they have a `name`, also outside `Form.Field`:
+
+| Control                                                                              | Submitted value                                                    |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| Input, Input.TextArea, Input.Search, Input.Number, Input.OTP, AutoComplete, Mentions | The text or number                                                 |
+| Select                                                                               | The option value; `multiple` submits one entry per value           |
+| Checkbox, Radio.Group, Switch, Rate, Slider                                          | The native value of the checked input or thumb                     |
+| TimePicker                                                                           | `HH:mm`                                                            |
+| DatePicker                                                                           | `YYYY-MM-DD`, or `YYYY-MM-DDTHH:mm` with `showTime`, in local time |
+| ColorPicker                                                                          | The color string                                                   |
+| Segmented                                                                            | The selected option's value                                        |
+| Cascader                                                                             | One entry per level, from the root down                            |
+| TreeSelect                                                                           | The selected key; an empty string when nothing is selected         |
+
+ToggleGroup, Transfer, Upload, RichTextEditor and Calendar do not submit a value. Keep it in state and add it to the `FormData` in the submit handler.
+
 ## Validation and submission
 
 `validationMode` defaults to `onSubmit`: an invalid submit displays inline errors and focuses the first invalid registered control. After the failed submit, changes revalidate the field. `onBlur` and `onChange` are also available, and a Field can override the Form mode. Base UI uses native constraint validity with inline feedback instead of the browser validation bubble.
