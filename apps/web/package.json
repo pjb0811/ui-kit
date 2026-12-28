@@ -1,6 +1,6 @@
 {
   "name": "web",
-  "version": "1.5.18",
+  "version": "1.5.19",
   "private": true,
   "scripts": {
     "dev": "docusaurus start --port 3000",
