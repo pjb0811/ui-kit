@@ -13,7 +13,7 @@ description: "ui-kit specifics for releases: the published package is `packages/
 - **워크스페이스 이름과 npm 이름이 다르다.** 워크스페이스에서는 `@repo/ui`이고, npm에는 `@jbpark/ui-kit`으로 올라간다. `npm publish` 직전에 `prepublishOnly`(`scripts/prepare-publish.mjs`)가 `package.publish.json`의 `name`, `exports`, `type`으로 `package.json`을 바꾸고, `postpublish`(`scripts/restore-package.mjs`)가 되돌린다.
 - **Version Packages PR 머지 = npm 공개 배포**다. 머지 전에 매번 사용자 확인을 받는다.
 - 버전 bump와 `CHANGELOG.md`는 루트가 아니라 `packages/ui/` 안에 있다.
-- 상태는 문서가 아니라 직접 확인한다. 결과가 이 문서와 다르면 문서를 고친다.
+- 상태는 문서가 아니라 직접 확인한다. 결과가 이 문서와 다르면 실제 상태를 따르고, 문서가 낡았다는 사실을 근거(확인한 ref, 명령 출력)와 함께 사용자에게 보고한다. 문서는 사용자가 요청할 때만 고친다.
 
   ```bash
   git show origin/main:packages/ui/package.json | node -p "const p=JSON.parse(require('fs').readFileSync(0));({name:p.name,private:p.private,version:p.version,publishConfig:p.publishConfig})"
