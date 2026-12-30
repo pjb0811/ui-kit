@@ -1,11 +1,16 @@
 'use client';
 
-import { type ComponentPropsWithRef, type ReactNode, useContext } from 'react';
+import {
+  type ComponentPropsWithRef,
+  type ReactNode,
+  useContext,
+  useMemo,
+} from 'react';
 
 import { cn } from '@repo/ui/utils';
 
-import { form } from '../../../core';
-import { type Layout, LayoutContext, RequiredContext } from './context';
+import { form, formField } from '../../../core';
+import { type Layout, LayoutContext } from './context';
 
 export interface Props extends Omit<
   ComponentPropsWithRef<typeof form.Field.Root>,
@@ -15,6 +20,10 @@ export interface Props extends Omit<
   description?: ReactNode;
   error?: ReactNode;
   children?: ReactNode;
+  /**
+   * Marks the label and requires a value from the control. Set
+   * `required={false}` on the control to show the marker only.
+   */
   required?: boolean;
   layout?: Layout;
   className?: string;
@@ -41,11 +50,16 @@ const Field = ({
 }: Props) => {
   const inheritedLayout = useContext(LayoutContext);
   const resolvedLayout = layout ?? inheritedLayout;
+  const hasLabel = label != null;
+  const fieldContext = useMemo(
+    () => ({ required, hasLabel }),
+    [required, hasLabel],
+  );
   const hasError =
     error !== undefined && error !== null && error !== false && error !== '';
 
   return (
-    <RequiredContext.Provider value={required}>
+    <formField.FormFieldContext.Provider value={fieldContext}>
       <form.Field.Root
         {...props}
         data-slot="form-field"
@@ -58,7 +72,7 @@ const Field = ({
           className, //
         )}
       >
-        {label != null && (
+        {hasLabel && (
           <form.Field.Label
             data-slot="form-label"
             className={cn(
@@ -113,7 +127,7 @@ const Field = ({
           />
         </div>
       </form.Field.Root>
-    </RequiredContext.Provider>
+    </formField.FormFieldContext.Provider>
   );
 };
 

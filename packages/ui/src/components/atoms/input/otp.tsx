@@ -7,6 +7,7 @@ import { OTPField, type OTPFieldRoot } from '@base-ui/react/otp-field';
 import { type ComponentSize, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
+import { formField } from '../../../core';
 import { CONTROL_SQUARE } from '../../../lib/control-size';
 import { Input } from './input';
 
@@ -44,6 +45,7 @@ const OTP = ({
   id,
   length = 6,
   size,
+  required,
   onChange,
   onComplete,
   inputRef,
@@ -59,6 +61,7 @@ const OTP = ({
   const generatedId = React.useId();
   const inputId = id ?? generatedId;
   const { componentSize } = useConfig();
+  const resolvedRequired = formField.useFieldRequired(required);
   const resolvedSize = size ?? componentSize ?? 'middle';
   const isValidLength = Number.isSafeInteger(length) && length > 0;
   const count = isValidLength ? length : 6;
@@ -89,6 +92,7 @@ const OTP = ({
         {...props}
         id={inputId}
         length={count}
+        required={resolvedRequired}
         autoSubmit={false}
         onValueChange={onChange}
         onValueComplete={onComplete}
@@ -104,7 +108,15 @@ const OTP = ({
           <OTPField.Input
             key={index}
             ref={index === 0 ? inputRef : undefined}
-            render={<Input size={resolvedSize} />}
+            // Base UI marks the slots only for an error from the application, not
+            // for a failed validation.
+            render={(slotProps, state) => (
+              <Input
+                {...slotProps}
+                size={resolvedSize}
+                aria-invalid={state.valid === false || undefined}
+              />
+            )}
             placeholder={placeholder}
             aria-label={index === 0 ? ariaLabel : getSlotLabel(index, count)}
             aria-labelledby={index === 0 ? labelledBy : undefined}

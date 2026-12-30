@@ -18,7 +18,7 @@ import {
 import { useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
-import { autocomplete } from '../../../core';
+import { autocomplete, formField } from '../../../core';
 import { useLocale } from '../../../providers/config';
 import { Input } from '../input';
 import { findToken, insertToken } from './token';
@@ -85,6 +85,7 @@ const Mentions = ({
   container,
   disabled,
   readOnly,
+  required,
   name,
   form,
   className,
@@ -104,6 +105,7 @@ const Mentions = ({
   const loadingText = loadingTextProp ?? localeText.Mentions.loading;
   const emptyText = emptyTextProp ?? localeText.Mentions.empty;
   const { direction } = useConfig();
+  const resolvedRequired = formField.useFieldRequired(required);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const mergedRef = useMergedRef(ref, textareaRef);
   const composingRef = useRef(false);
@@ -267,6 +269,7 @@ const Mentions = ({
         }}
         disabled={disabled}
         readOnly={readOnly}
+        required={resolvedRequired}
         name={name}
         form={form}
         open={open}

@@ -1,5 +1,6 @@
 'use client';
 
+import { useRef } from 'react';
 import { HexColorPicker } from 'react-colorful';
 
 import { useControllableState } from '@jbpark/use-hooks';
@@ -7,6 +8,7 @@ import { useControllableState } from '@jbpark/use-hooks';
 import { type ComponentSize, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
+import { formField } from '../../core';
 import { CONTROL_HEIGHT } from '../../lib/control-size';
 import { Popover } from './popover';
 
@@ -53,6 +55,13 @@ const ColorPicker = ({
   onOpenChange,
   name,
   form,
+  id,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
+  onFocus,
+  onBlur,
   ...props
 }: Props) => {
   const { componentSize } = useConfig();
@@ -68,6 +77,8 @@ const ColorPicker = ({
     onChange: onOpenChange,
   });
 
+  const trigger = useRef<HTMLDivElement>(null);
+
   const onChange = (color: string) => {
     if (disabled) {
       return;
@@ -76,68 +87,88 @@ const ColorPicker = ({
   };
 
   return (
-    <>
-      {name && (
-        <input
-          type="hidden"
-          name={name}
-          form={form}
-          disabled={disabled}
-          value={value}
-        />
-      )}
-      <Popover
-        placement="bottomLeft"
-        open={open}
-        disabled={disabled}
-        onOpenChange={setOpen}
-        content={<HexColorPicker color={value} onChange={onChange} />}
-      >
-        <div
-          role="button"
-          tabIndex={disabled ? -1 : 0}
-          aria-disabled={disabled}
-          className={cn(
-            'inline-flex items-center',
-            'rounded border p-0.5',
-            CONTROL_HEIGHT[resolvedSize],
-            disabled && 'cursor-not-allowed opacity-50',
-            className,
+    <formField.FieldControl
+      id={id}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy}
+      aria-describedby={ariaDescribedBy}
+      aria-invalid={ariaInvalid}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      value={value}
+      name={name}
+      disabled={disabled}
+      open={open}
+      isNamedByContent={showText}
+      focusControl={() => trigger.current?.focus()}
+    >
+      {({ controlProps, ...field }) => (
+        <>
+          {field.name && (
+            <input
+              type="hidden"
+              name={field.name}
+              form={form}
+              disabled={field.disabled}
+              value={value}
+            />
           )}
-          {...props}
-          onKeyDown={e => {
-            if (disabled) {
-              return;
-            }
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              e.currentTarget.click();
-            }
-          }}
-        >
-          <div
-            className={cn(
-              'rounded border',
-              swatchClasses[resolvedSize],
-              'shadow-sm',
-              disabled ? 'cursor-not-allowed' : 'cursor-pointer',
-            )}
-            style={{ backgroundColor: value }}
-          />
-          {showText && (
-            <span
+          <Popover
+            placement="bottomLeft"
+            open={open}
+            disabled={field.disabled}
+            onOpenChange={setOpen}
+            content={<HexColorPicker color={value} onChange={onChange} />}
+          >
+            <div
+              ref={trigger}
+              role="button"
+              tabIndex={field.disabled ? -1 : 0}
+              aria-disabled={field.disabled}
               className={cn(
-                'px-1 font-mono font-medium',
-                resolvedSize === 'large' ? 'text-base' : 'text-sm',
-                //
+                'inline-flex items-center',
+                'rounded border p-0.5 aria-invalid:border-destructive',
+                CONTROL_HEIGHT[resolvedSize],
+                field.disabled && 'cursor-not-allowed opacity-50',
+                className,
               )}
+              {...props}
+              {...controlProps}
+              onKeyDown={e => {
+                if (field.disabled) {
+                  return;
+                }
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  e.currentTarget.click();
+                }
+              }}
             >
-              {value.toUpperCase()}
-            </span>
-          )}
-        </div>
-      </Popover>
-    </>
+              <div
+                className={cn(
+                  'rounded border',
+                  swatchClasses[resolvedSize],
+                  'shadow-sm',
+                  field.disabled ? 'cursor-not-allowed' : 'cursor-pointer',
+                )}
+                style={{ backgroundColor: value }}
+              />
+              {showText && (
+                <span
+                  className={cn(
+                    'px-1 font-mono font-medium',
+                    resolvedSize === 'large' ? 'text-base' : 'text-sm',
+                    //
+                  )}
+                >
+                  {value.toUpperCase()}
+                </span>
+              )}
+            </div>
+          </Popover>
+        </>
+      )}
+    </formField.FieldControl>
   );
 };
 

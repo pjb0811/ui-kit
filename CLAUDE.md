@@ -90,7 +90,7 @@ Base UI가 이미 담당하는 영역(focus trap/management, 포털 마운트, `
 
 - **속함 (Base UI 조합형)** — `select`, `combobox`, `autocomplete`, `dialog`, `drawer`, `accordion`, `popover`, `tooltip`, `tabs`, `scroll-area`, `form`, `radio-group`, `checkbox`, `switch`, `progress`, `separator`, `slider`. 실제 파트 트리·포털·상태 배선을 담당한다.
 - **속함 (서드파티 래퍼)** — `calendar`, `resizable`.
-- **속함 (repo-owned 기반)** — `badge`, `button`, `field`, `label`, `input`, `textarea`, `skeleton`. Base UI에 직접 대응하는 프리미티브가 없거나, 공개 컴포넌트가 공유하는 스타일·합성 계약을 한곳에서 제공한다. `badge`와 `button`의 polymorphic 합성은 Radix Slot이 아니라 Base UI의 `render`/`useRender` 계약을 따른다.
+- **속함 (repo-owned 기반)** — `badge`, `button`, `field`, `form-field`, `label`, `input`, `textarea`, `skeleton`. Base UI에 직접 대응하는 프리미티브가 없거나, 공개 컴포넌트가 공유하는 스타일·합성 계약을 한곳에서 제공한다. `badge`와 `button`의 polymorphic 합성은 Radix Slot이 아니라 Base UI의 `render`/`useRender` 계약을 따른다.
 
 **왜**: 다중 파트 프리미티브는 **구조·배선**을 Base UI에 위임하고, repo-owned 기반은 여러 소비 컴포넌트가 공유해야 할 스타일·합성 계약만 담당한다. upstream과의 파일 단위 동기화 여부는 더 이상 core 멤버십 기준이 아니다.
 

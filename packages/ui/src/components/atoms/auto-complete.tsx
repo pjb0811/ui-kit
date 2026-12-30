@@ -11,7 +11,7 @@ import {
 } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
-import { autocomplete } from '../../core';
+import { autocomplete, formField } from '../../core';
 import { useLocale } from '../../providers/config';
 import { Button } from './button';
 import { Input } from './input';
@@ -77,6 +77,7 @@ const AutoComplete = ({
   container,
   disabled,
   readOnly,
+  required,
   name,
   form,
   className,
@@ -89,6 +90,7 @@ const AutoComplete = ({
   const localeText = useLocale();
   const emptyText = emptyTextProp ?? localeText.AutoComplete.empty;
   const { componentSize, direction, locale } = useConfig();
+  const resolvedRequired = formField.useFieldRequired(required);
   const resolvedSize = size ?? componentSize ?? 'middle';
   const {
     Autocomplete: Root,
@@ -122,6 +124,7 @@ const AutoComplete = ({
         }
         disabled={disabled}
         readOnly={readOnly}
+        required={resolvedRequired}
         name={name}
         form={form}
         open={open}

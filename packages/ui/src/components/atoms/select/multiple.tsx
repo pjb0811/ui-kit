@@ -11,7 +11,7 @@ import {
 } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
-import { combobox, select } from '../../../core';
+import { combobox, formField, select } from '../../../core';
 import { CONTROL_MIN_HEIGHT, TRIGGER_TEXT } from '../../../lib/control-size';
 import { useLocale } from '../../../providers/config';
 import { Button } from '../button';
@@ -93,6 +93,7 @@ const MultipleSelect = ({
   emptyText: emptyTextProp,
   allowClear = true,
   size,
+  required,
   chipDescription = 'Press Backspace or Delete to remove',
   inputDescription = count =>
     `${count} selected. From the start of the input, press Left Arrow to focus selected options`,
@@ -114,6 +115,7 @@ const MultipleSelect = ({
     searchPlaceholderProp ?? localeText.searchPlaceholder;
   const emptyText = emptyTextProp ?? localeText.noResults;
   const { componentSize, locale } = useConfig();
+  const resolvedRequired = formField.useFieldRequired(required);
   const resolvedSize = size ?? componentSize ?? 'middle';
   const iconButtonClassName = resolvedSize === 'small' ? 'size-5' : undefined;
   const items = useSelectItems(options);
@@ -135,6 +137,7 @@ const MultipleSelect = ({
     <Core
       items={items}
       multiple={multiple}
+      required={resolvedRequired}
       onValueChange={values => onChange?.(values)}
       onOpenChange={(open, details) => {
         if (!open && details.reason === 'item-press') {
@@ -153,6 +156,8 @@ const MultipleSelect = ({
           CONTROL_MIN_HEIGHT[resolvedSize],
           paddingClasses[resolvedSize],
           'w-full max-w-64 flex-wrap gap-1',
+          `has-[input[aria-invalid=true]]:border-destructive
+          has-[input[aria-invalid=true]]:ring-destructive/20`,
           className,
         )}
       >
@@ -196,13 +201,15 @@ const MultipleSelect = ({
                 );
               })}
               <ComboboxInput
+                aria-label={label}
+                {...formField.definedProps({
+                  'aria-labelledby': ariaLabelledBy,
+                  'aria-describedby': ariaDescribedBy,
+                  'aria-invalid': ariaInvalid,
+                })}
                 render={
                   <Input
                     size={resolvedSize}
-                    aria-label={label}
-                    aria-labelledby={ariaLabelledBy}
-                    aria-describedby={ariaDescribedBy}
-                    aria-invalid={ariaInvalid}
                     aria-description={
                       values.length > 0
                         ? inputDescription(values.length)

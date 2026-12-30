@@ -1,10 +1,9 @@
 'use client';
 
-import { type ComponentPropsWithRef, useContext } from 'react';
+import type { ComponentPropsWithRef } from 'react';
 
-import { form } from '../../../core';
+import { form, formField } from '../../../core';
 import { Input } from '../../atoms/input';
-import { RequiredContext } from './context';
 
 export interface Props extends Omit<
   ComponentPropsWithRef<typeof form.Field.Control>,
@@ -14,12 +13,12 @@ export interface Props extends Omit<
 }
 
 const Control = ({ required, render = <Input />, ...props }: Props) => {
-  const inheritedRequired = useContext(RequiredContext);
+  const resolvedRequired = formField.useFieldRequired(required);
 
   return (
     <form.Field.Control
       {...props}
-      required={required ?? inheritedRequired}
+      required={resolvedRequired}
       render={render}
     />
   );

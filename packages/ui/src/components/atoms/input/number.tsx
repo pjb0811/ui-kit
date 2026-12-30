@@ -8,6 +8,7 @@ import { Minus, Plus } from 'lucide-react';
 import { type ComponentSize, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
+import { formField } from '../../../core';
 import { CONTROL_HEIGHT } from '../../../lib/control-size';
 import { useLocale } from '../../../providers/config';
 import { Button } from '../button';
@@ -42,6 +43,7 @@ const Number = ({
   onChange,
   placeholder,
   size,
+  required,
   className,
   classNames,
   'aria-label': ariaLabel,
@@ -53,6 +55,7 @@ const Number = ({
   const inputId = id ?? generatedId;
   const { componentSize } = useConfig();
   const localeText = useLocale();
+  const resolvedRequired = formField.useFieldRequired(required);
   const resolvedSize = size ?? componentSize ?? 'middle';
 
   return (
@@ -60,6 +63,7 @@ const Number = ({
       {...props}
       ref={ref}
       id={inputId}
+      required={resolvedRequired}
       onValueChange={onChange}
       data-slot="input-number"
       className={cn('w-full', className)}
@@ -76,7 +80,9 @@ const Number = ({
         className={cn(
           `flex w-full items-stretch overflow-hidden rounded-md border
           border-input shadow-xs focus-within:border-ring
-          focus-within:ring-[3px] focus-within:ring-ring/50`,
+          focus-within:ring-[3px] focus-within:ring-ring/50
+          has-[input[aria-invalid=true]]:border-destructive
+          has-[input[aria-invalid=true]]:ring-destructive/20`,
           CONTROL_HEIGHT[resolvedSize],
           classNames?.group,
           //
@@ -99,9 +105,11 @@ const Number = ({
         <NumberField.Input
           render={<Input size={resolvedSize} />}
           placeholder={placeholder}
-          aria-label={ariaLabel}
-          aria-labelledby={ariaLabelledBy}
-          aria-describedby={ariaDescribedBy}
+          {...formField.definedProps({
+            'aria-label': ariaLabel,
+            'aria-labelledby': ariaLabelledBy,
+            'aria-describedby': ariaDescribedBy,
+          })}
           className={cn(
             `h-full min-w-0 flex-1 rounded-none border-0 text-center shadow-none
             focus-visible:ring-0`,

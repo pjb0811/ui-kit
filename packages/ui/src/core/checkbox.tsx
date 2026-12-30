@@ -3,6 +3,7 @@
 import * as React from 'react';
 
 import { Checkbox as CheckboxPrimitive } from '@base-ui/react/checkbox';
+import { CheckboxGroup } from '@base-ui/react/checkbox-group';
 import { CheckIcon, MinusIcon } from 'lucide-react';
 
 import { cn } from '@repo/ui/utils';
@@ -47,4 +48,4 @@ function Checkbox({
   );
 }
 
-export { Checkbox };
+export { Checkbox, CheckboxGroup };

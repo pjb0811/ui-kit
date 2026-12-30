@@ -4,6 +4,7 @@ import { useControllableState } from '@jbpark/use-hooks';
 
 import { cn } from '@repo/ui/utils';
 
+import { checkbox, formField } from '../../../core';
 import {
   type Option,
   type OptionGroupClassNames,
@@ -13,6 +14,8 @@ import {
   warnOnDuplicateOptionValues,
 } from '../option-group';
 import { Checkbox } from './checkbox';
+
+const { CheckboxGroup: Core } = checkbox;
 
 export type { OptionValue };
 
@@ -29,6 +32,11 @@ export interface Props extends Omit<
   /** Native form field name, shared across every option's checkbox. */
   name?: string;
   disabled?: boolean;
+  /**
+   * At least one option is needed to submit. Falls back to the surrounding
+   * `Form.Field`.
+   */
+  required?: boolean;
   onChange?: (values: OptionValue[]) => void;
 }
 
@@ -40,6 +48,7 @@ const Group = ({
   options: _options = [],
   name,
   disabled,
+  required,
   defaultValue,
   value: _value,
   onChange: _onChange = () => {},
@@ -50,6 +59,12 @@ const Group = ({
     defaultValue: defaultValue ?? [],
     onChange: _onChange,
   });
+
+  const field = formField.useFormField();
+  const resolvedRequired = formField.useFieldRequired(required);
+  // A native `required` applies to one checkbox. Setting it on every option only
+  // while none is checked asks for any one of them.
+  const isMissing = !!resolvedRequired && value.length === 0;
 
   const options: Option[] = normalizeOptions(_options);
   warnOnDuplicateOptionValues(options, 'Checkbox.Group');
@@ -62,7 +77,7 @@ const Group = ({
     setValue(nextValue);
   };
 
-  return (
+  const list = (
     <ul
       data-slot="checkbox-group"
       {...props}
@@ -79,7 +94,7 @@ const Group = ({
         const checked = value.includes(item.value);
 
         return (
-          <li
+          <formField.OptionItem
             key={`${index}-${String(item.value)}`}
             // `m-0` completes the list reset the `ul` above starts (#253) —
             // see Radio.Group for the host rule this guards against.
@@ -92,14 +107,25 @@ const Group = ({
               value={item.value}
               checked={checked}
               disabled={disabled || item.disabled}
+              required={isMissing}
               onChange={checked => onChange(checked, item.value)}
             >
               {item.label}
             </Checkbox>
-          </li>
+          </formField.OptionItem>
         );
       })}
     </ul>
+  );
+
+  if (!field) {
+    return list;
+  }
+
+  return (
+    <Core value={value.map(String)} disabled={disabled}>
+      {list}
+    </Core>
   );
 };
 

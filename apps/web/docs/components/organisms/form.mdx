@@ -38,15 +38,33 @@ import { Button, Form } from '@jbpark/ui-kit';
 
 `Form.Control` renders the library's Input by default, adds Base UI field wiring, and inherits `required` from its Field. Native input constraints such as `type`, `pattern`, `min`, and `max` remain available. Its `ref` points to the DOM control (`HTMLElement`), and Form's ref points to the native `HTMLFormElement`. For a textarea, use `render={<Input.TextArea />}`. Apply control attributes to Form.Control, rather than only to the replacement element.
 
-| Control                       | Integration                                                                                                                                                              |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Input                         | Use `Form.Control` (default render) or `Form.Control render={<Input />}`. A plain Input does not register for Base UI validation.                                        |
-| Input.TextArea                | Use `Form.Control render={<Input.TextArea />}`.                                                                                                                          |
-| Single Select, without search | Place directly in Form.Field; it already integrates with Base UI. Pass `required` to Select explicitly.                                                                  |
-| Default Checkbox              | Place directly in Form.Field without its own children label; the Field label names it. Its checked value participates in FormData.                                       |
-| Other modes or controls       | Not covered by this initial contract. Checkbox custom icons and arbitrary composite controls must not be wrapped in Form.Control; a div wrapper is not an input adapter. |
+Place a control directly in the Field, or render it through `Form.Control` when it is a plain text input:
 
-A Field's `required` displays a marker and supplies the default for Form.Control. It does not add required constraints to independently integrated Select/Checkbox controls. Disabled Fields disable supported controls; disabled inputs are excluded from native FormData. A read-only text Control remains submitted.
+| Control                                                                                          | How to use it                                     | `required` asks for               |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------- | --------------------------------- |
+| Input                                                                                            | `<Form.Control />`                                | Some text                         |
+| Input.Search                                                                                     | `<Form.Control render={<Input.Search />} />`      | Some text                         |
+| Input.TextArea                                                                                   | `<Form.Control render={<Input.TextArea />} />`    | Some text                         |
+| Input.Number, Input.OTP                                                                          | Directly in the Field                             | A number, or every character      |
+| AutoComplete, Mentions                                                                           | Directly in the Field                             | Some text                         |
+| Select, also `searchable` and `multiple`                                                         | Directly in the Field                             | At least one option               |
+| TreeSelect, Cascader                                                                             | Directly in the Field                             | A selected node or path           |
+| DatePicker, TimePicker                                                                           | Directly in the Field                             | A date or time                    |
+| Checkbox, Switch                                                                                 | Directly in the Field, without a label of its own | Checked or on                     |
+| Checkbox.Group                                                                                   | Directly in the Field, which needs a `name`       | At least one option               |
+| Radio.Group, Rate                                                                                | Directly in the Field                             | A choice                          |
+| Segmented, ColorPicker, Slider                                                                   | Directly in the Field                             | Nothing, they always have a value |
+| Checkbox with `icons`, a single Radio, ToggleGroup, Upload, Transfer, CodeEditor, RichTextEditor | Not supported. Add a label and an error yourself  | -                                 |
+
+For a supported control:
+
+- The label names the control. A click on it focuses the control. It opens a Select, toggles a Checkbox or Switch, and focuses nothing for a group of options (Checkbox.Group, Radio.Group, Rate).
+- The description and the error describe the control or its group.
+- `invalid`, `error` and `disabled` on the Field reach the control. Disabled controls are left out of native FormData, and a read-only text Control stays in it.
+- The Field's `name` wins over the control's `name`.
+- `required` on the Field marks the label and blocks an empty submission. Set `required={false}` on the control to show only the marker.
+
+`Form.Control` is for text inputs only. Do not wrap another control or a `div` in it.
 
 ### Values in FormData
 
@@ -70,7 +88,7 @@ ToggleGroup, Transfer, Upload, RichTextEditor and Calendar do not submit a value
 
 `validationMode` defaults to `onSubmit`: an invalid submit displays inline errors and focuses the first invalid registered control. After the failed submit, changes revalidate the field. `onBlur` and `onChange` are also available, and a Field can override the Form mode. Base UI uses native constraint validity with inline feedback instead of the browser validation bubble.
 
-Use `onSubmit` with `event.preventDefault()` and `new FormData(event.currentTarget)` for native successful-control semantics, repeated names, and unchecked/disabled omissions. Native form `action` is also forwarded. `onFormSubmit(values, details)` instead receives Base UI's registered-field object and prevents native submission; it is not identical to FormData. The generic `FormProps<T>` / `<Form<T>>` types describe that object but do not validate its runtime shape.
+Use `onSubmit` with `event.preventDefault()` and `new FormData(event.currentTarget)` for native successful-control semantics, repeated names, and unchecked/disabled omissions. Native form `action` is also forwarded. `onFormSubmit(values, details)` instead receives Base UI's registered-field object and prevents native submission; it is not identical to FormData. There, and in `validate`, DatePicker, ColorPicker, Segmented and TreeSelect pass the string they submit, and Cascader passes its path as a JSON array string. An empty control passes an empty string. The generic `FormProps<T>` / `<Form<T>>` types describe that object but do not validate its runtime shape.
 
 For synchronous custom validation, `Form.Field validate(value, formValues)` returns a string/string array or nothing when valid. Asynchronous validators do **not** block an onSubmit submission in the installed primitive; perform server checks in the caller's submit handler.
 
@@ -110,11 +128,11 @@ const [pending, setPending] = useState(false);
 
 ## Props
 
-| Component    | Props                                                                                                                                                                                                                            |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Form         | `layout`, `className`, `validationMode`, `errors`, `onSubmit`, `onFormSubmit`, `actionsRef`, native form attributes/ref                                                                                                          |
-| Form.Field   | `name`, `label`, `description`, `required` (default false), `error`, `invalid`, `disabled`, `layout`, `validate`, `validationMode`, `validationDebounceTime`, `actionsRef`, `className`, `classNames`, native div attributes/ref |
-| Form.Control | Native input attributes/ref, `value`, `defaultValue`, `onChange` (native event), `onValueChange(value, details)`, `render`, `className`                                                                                          |
+| Component    | Props                                                                                                                                                                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Form         | `layout`, `className`, `validationMode`, `errors`, `onSubmit`, `onFormSubmit`, `actionsRef`, native form attributes/ref                                                                                                                                       |
+| Form.Field   | `name`, `label`, `description`, `required` (default false, also applies to the control), `error`, `invalid`, `disabled`, `layout`, `validate`, `validationMode`, `validationDebounceTime`, `actionsRef`, `className`, `classNames`, native div attributes/ref |
+| Form.Control | Native input attributes/ref, `value`, `defaultValue`, `onChange` (native event), `onValueChange(value, details)`, `render`, `className`                                                                                                                       |
 
 Field styling slots are `label`, `required`, `content`, `description`, and `error`. Control className styles the actual input. Form/Field keep their native form/div structure; polymorphic rendering is exposed only on Control. Schema validators and form-state libraries remain optional consumers of this layer.
 

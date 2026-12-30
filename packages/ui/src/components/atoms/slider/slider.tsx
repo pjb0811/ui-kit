@@ -21,6 +21,8 @@ export interface Props extends Omit<
   max?: number;
   step?: number;
   disabled?: boolean;
+  /** Submits the value under this name, as one entry per thumb. */
+  name?: string;
   orientation?: 'horizontal' | 'vertical';
   onChange?: (value: SliderValue) => void;
 }
