@@ -18,7 +18,7 @@ import {
 } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
-import { popover } from '../../core';
+import { formField, popover } from '../../core';
 import { TRIGGER_TEXT } from '../../lib/control-size';
 import { useLocale } from '../../providers/config';
 import { Button } from '../atoms/button';
@@ -45,6 +45,8 @@ export interface Props extends Omit<
    * `middle`.
    */
   size?: ComponentSize;
+  /** Needs a node inside a `Form.Field`, falling back to the Field's `required`. */
+  required?: boolean;
   allowClear?: boolean;
   clearLabel?: string;
   placeholder?: string;
@@ -82,12 +84,20 @@ const TreeSelect = ({
   name,
   form,
   disabled = false,
+  required,
   size,
   className,
   classNames,
   dir,
   ref,
   onKeyDown,
+  onFocus,
+  onBlur,
+  id,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
   ...props
 }: Props) => {
   const localeText = useLocale();
@@ -147,121 +157,141 @@ const TreeSelect = ({
   };
 
   return (
-    <DirectionProvider direction={resolvedDirection}>
-      <div
-        data-slot="tree-select"
-        dir={resolvedDirection}
-        className={cn(
-          'flex w-full min-w-0 items-center gap-1',
-          className, //
-        )}
-      >
-        {name && (
-          <input
-            type="hidden"
-            name={name}
-            form={form}
-            disabled={disabled}
-            value={selected ?? ''}
-          />
-        )}
-        <Popover open={isOpen} onOpenChange={changeOpen}>
-          <PopoverTrigger
-            {...props}
-            ref={trigger}
-            disabled={disabled}
-            render={<Button variant="outlined" size={resolvedSize} />}
-            className={cn(
-              'min-w-0 flex-1 justify-between text-start',
-              TRIGGER_TEXT[resolvedSize],
-              classNames?.trigger, //
-            )}
-            onKeyDown={event => {
-              onKeyDown?.(event);
-
-              if (
-                !event.defaultPrevented &&
-                (event.key === 'ArrowDown' || event.key === 'ArrowUp')
-              ) {
-                event.preventDefault();
-                changeOpen(true);
-              }
-            }}
-          >
-            <span
-              className={cn(
-                'min-w-0 truncate',
-                selected === null && 'text-muted-foreground',
-                classNames?.value, //
-              )}
-            >
-              {selected === null
-                ? placeholder
-                : (entries.get(selected)?.node.label ?? selected)}
-            </span>
-            <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
-          </PopoverTrigger>
-          <PopoverContent
-            container={container}
+    <formField.FieldControl
+      id={id}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy}
+      aria-describedby={ariaDescribedBy}
+      aria-invalid={ariaInvalid}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      value={selected ?? ''}
+      name={name}
+      required={required}
+      disabled={disabled}
+      open={isOpen}
+      isNamedByContent
+      focusControl={() => trigger.current?.focus()}
+    >
+      {({ controlProps, ...field }) => (
+        <DirectionProvider direction={resolvedDirection}>
+          <div
+            data-slot="tree-select"
             dir={resolvedDirection}
-            align="start"
-            initialFocus={() =>
-              tree.current?.querySelector<HTMLElement>(
-                '[role="treeitem"][aria-selected="true"]',
-              ) ??
-              tree.current?.querySelector<HTMLElement>(
-                '[role="treeitem"][tabindex="0"]',
-              ) ??
-              true
-            }
             className={cn(
-              'w-(--anchor-width) max-w-(--available-width) p-2',
-              classNames?.popup, //
+              'flex w-full min-w-0 items-center gap-1',
+              className, //
             )}
           >
-            <PopoverTitle className="sr-only">{popupLabel}</PopoverTitle>
-            <Tree
-              ref={tree}
-              nodes={nodes}
-              selectedKeys={selected === null ? [] : [selected]}
-              onSelect={keys => select(keys[0] ?? null)}
-              expandedKeys={expanded}
-              onExpand={keys => {
-                if (expandedKeys === undefined) {
-                  setInternalExpanded(keys);
-                }
-                onExpand?.(keys);
-              }}
-              emptyText={emptyText}
-              aria-label={popupLabel}
-              dir={resolvedDirection}
-              className={cn(
-                'max-h-[min(20rem,var(--available-height))] overflow-y-auto',
-                classNames?.tree, //
-              )}
-              classNames={classNames?.nodes}
-            />
-          </PopoverContent>
-        </Popover>
-        {allowClear && selected !== null && (
-          <Button
-            variant="text"
-            size={resolvedSize}
-            icon={<X aria-hidden="true" />}
-            disabled={disabled}
-            aria-label={clearLabel ?? locale.clear ?? DEFAULT_LOCALE.clear}
-            onClick={() => {
-              select(null);
-              trigger.current?.focus();
-            }}
-            className={cn(
-              'shrink-0',
-              classNames?.clear, //
+            {field.name && (
+              <input
+                type="hidden"
+                name={field.name}
+                form={form}
+                disabled={field.disabled}
+                value={selected ?? ''}
+              />
             )}
-          />
-        )}
-      </div>
-    </DirectionProvider>
+            <Popover open={isOpen && !field.disabled} onOpenChange={changeOpen}>
+              <PopoverTrigger
+                {...props}
+                {...controlProps}
+                ref={trigger}
+                disabled={field.disabled}
+                render={<Button variant="outlined" size={resolvedSize} />}
+                className={cn(
+                  'min-w-0 flex-1 justify-between text-start',
+                  TRIGGER_TEXT[resolvedSize],
+                  classNames?.trigger, //
+                )}
+                onKeyDown={event => {
+                  onKeyDown?.(event);
+
+                  if (
+                    !event.defaultPrevented &&
+                    (event.key === 'ArrowDown' || event.key === 'ArrowUp')
+                  ) {
+                    event.preventDefault();
+                    changeOpen(true);
+                  }
+                }}
+              >
+                <span
+                  className={cn(
+                    'min-w-0 truncate',
+                    selected === null && 'text-muted-foreground',
+                    classNames?.value, //
+                  )}
+                >
+                  {selected === null
+                    ? placeholder
+                    : (entries.get(selected)?.node.label ?? selected)}
+                </span>
+                <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
+              </PopoverTrigger>
+              <PopoverContent
+                container={container}
+                dir={resolvedDirection}
+                align="start"
+                initialFocus={() =>
+                  tree.current?.querySelector<HTMLElement>(
+                    '[role="treeitem"][aria-selected="true"]',
+                  ) ??
+                  tree.current?.querySelector<HTMLElement>(
+                    '[role="treeitem"][tabindex="0"]',
+                  ) ??
+                  true
+                }
+                className={cn(
+                  'w-(--anchor-width) max-w-(--available-width) p-2',
+                  classNames?.popup, //
+                )}
+              >
+                <PopoverTitle className="sr-only">{popupLabel}</PopoverTitle>
+                <Tree
+                  ref={tree}
+                  nodes={nodes}
+                  selectedKeys={selected === null ? [] : [selected]}
+                  onSelect={keys => select(keys[0] ?? null)}
+                  expandedKeys={expanded}
+                  onExpand={keys => {
+                    if (expandedKeys === undefined) {
+                      setInternalExpanded(keys);
+                    }
+                    onExpand?.(keys);
+                  }}
+                  emptyText={emptyText}
+                  aria-label={popupLabel}
+                  dir={resolvedDirection}
+                  className={cn(
+                    'max-h-[min(20rem,var(--available-height))] overflow-y-auto',
+                    classNames?.tree, //
+                  )}
+                  classNames={classNames?.nodes}
+                />
+              </PopoverContent>
+            </Popover>
+            {allowClear && selected !== null && (
+              <Button
+                variant="text"
+                size={resolvedSize}
+                icon={<X aria-hidden="true" />}
+                disabled={field.disabled}
+                aria-label={clearLabel ?? locale.clear ?? DEFAULT_LOCALE.clear}
+                onClick={() => {
+                  select(null);
+                  trigger.current?.focus();
+                }}
+                className={cn(
+                  'shrink-0',
+                  classNames?.clear, //
+                )}
+              />
+            )}
+          </div>
+        </DirectionProvider>
+      )}
+    </formField.FieldControl>
   );
 };
 

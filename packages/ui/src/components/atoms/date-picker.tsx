@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { useControllableState } from '@jbpark/use-hooks';
 import { format } from 'date-fns';
@@ -9,7 +9,7 @@ import { CalendarIcon } from 'lucide-react';
 import { type ComponentSize, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
-import { calendar } from '../../core';
+import { calendar, formField } from '../../core';
 import { TRIGGER_TEXT } from '../../lib/control-size';
 import { useLocale } from '../../providers/config';
 import { Button } from './button';
@@ -27,6 +27,8 @@ interface Props extends Pick<
   placeholder?: string;
   className?: string;
   disabled?: boolean;
+  /** Needs a date inside a `Form.Field`, falling back to the Field's `required`. */
+  required?: boolean;
   /**
    * Control size, falling back to the nearest `Config`'s `componentSize`, then
    * `middle`.
@@ -55,6 +57,7 @@ const DatePicker = ({
   placeholder: placeholderProp,
   className,
   disabled,
+  required,
   size,
   showTime = false,
   name,
@@ -71,6 +74,7 @@ const DatePicker = ({
     defaultValue,
     onChange: _onChange,
   });
+  const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [draftDate, setDraftDate] = useState<Date | undefined>(value);
   const [draftTime, setDraftTime] = useState(toTimeValue(value));
@@ -105,85 +109,105 @@ const DatePicker = ({
     setOpen(false);
   };
 
+  const formValue = value
+    ? format(value, showTime ? "yyyy-MM-dd'T'HH:mm" : 'yyyy-MM-dd')
+    : '';
+
   return (
-    <>
-      {name && value && (
-        <input
-          type="hidden"
-          name={name}
-          form={form}
-          disabled={disabled}
-          value={format(value, showTime ? "yyyy-MM-dd'T'HH:mm" : 'yyyy-MM-dd')}
-        />
-      )}
-      <Popover
-        placement="bottomLeft"
-        open={open}
-        onOpenChange={handleOpenChange}
-        content={
-          <>
-            <Calendar
-              mode="single"
-              selected={showTime ? draftDate : value}
-              onSelect={date => {
-                if (showTime) {
-                  setDraftDate(date);
-                } else {
-                  onChange(date);
-                  setOpen(false);
-                }
-              }}
+    <formField.FieldControl
+      {...triggerProps}
+      value={formValue}
+      name={name}
+      required={required}
+      disabled={disabled}
+      open={open}
+      isNamedByContent
+      focusControl={() => trigger.current?.focus()}
+    >
+      {field => (
+        <>
+          {field.name && value && (
+            <input
+              type="hidden"
+              name={field.name}
+              form={form}
+              disabled={field.disabled}
+              value={formValue}
             />
-            {showTime && (
-              <div className="flex flex-col gap-3 border-t border-border p-3">
-                <TimePicker
-                  label={localeText.DatePicker.time}
-                  value={draftTime}
-                  onChange={time => setDraftTime(time ?? '')}
-                  minuteStep={minuteStep}
-                  allowClear={false}
-                  size="small"
-                />
-                <div className="flex justify-end gap-2">
-                  <Button size="small" onClick={() => setOpen(false)}>
-                    {localeText.cancel}
-                  </Button>
-                  <Button
-                    type="primary"
-                    size="small"
-                    disabled={!draftDate || !draftTime}
-                    onClick={handleConfirm}
-                  >
-                    {localeText.ok}
-                  </Button>
-                </div>
-              </div>
-            )}
-          </>
-        }
-      >
-        <Button
-          {...triggerProps}
-          size={resolvedSize}
-          icon={<CalendarIcon />}
-          data-empty={!value}
-          disabled={disabled}
-          className={cn(
-            'w-full justify-start text-left font-normal',
-            TRIGGER_TEXT[resolvedSize],
-            'data-[empty=true]:text-muted-foreground',
-            className,
-            //
           )}
-        >
-          {value
-            ? format(value, showTime ? 'PPP HH:mm' : 'PPP', {
-                locale: localeText.DatePicker.dateLocale,
-              })
-            : placeholder}
-        </Button>
-      </Popover>
-    </>
+          <Popover
+            placement="bottomLeft"
+            open={open}
+            onOpenChange={handleOpenChange}
+            content={
+              <formField.DetachedField>
+                <Calendar
+                  mode="single"
+                  selected={showTime ? draftDate : value}
+                  onSelect={date => {
+                    if (showTime) {
+                      setDraftDate(date);
+                    } else {
+                      onChange(date);
+                      setOpen(false);
+                    }
+                  }}
+                />
+                {showTime && (
+                  <div
+                    className="flex flex-col gap-3 border-t border-border p-3"
+                  >
+                    <TimePicker
+                      label={localeText.DatePicker.time}
+                      value={draftTime}
+                      onChange={time => setDraftTime(time ?? '')}
+                      minuteStep={minuteStep}
+                      allowClear={false}
+                      size="small"
+                    />
+                    <div className="flex justify-end gap-2">
+                      <Button size="small" onClick={() => setOpen(false)}>
+                        {localeText.cancel}
+                      </Button>
+                      <Button
+                        type="primary"
+                        size="small"
+                        disabled={!draftDate || !draftTime}
+                        onClick={handleConfirm}
+                      >
+                        {localeText.ok}
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </formField.DetachedField>
+            }
+          >
+            <Button
+              {...field.controlProps}
+              ref={trigger}
+              size={resolvedSize}
+              icon={<CalendarIcon />}
+              data-empty={!value}
+              disabled={field.disabled}
+              className={cn(
+                'w-full justify-start text-left font-normal',
+                TRIGGER_TEXT[resolvedSize],
+                'data-[empty=true]:text-muted-foreground',
+                className,
+                //
+              )}
+            >
+              {value
+                ? format(value, showTime ? 'PPP HH:mm' : 'PPP', {
+                    locale: localeText.DatePicker.dateLocale,
+                  })
+                : placeholder}
+            </Button>
+          </Popover>
+        </>
+      )}
+    </formField.FieldControl>
   );
 };
 

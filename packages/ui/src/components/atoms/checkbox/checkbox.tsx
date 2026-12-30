@@ -7,7 +7,7 @@ import { Square, SquareCheck, SquareMinus } from 'lucide-react';
 
 import { cn } from '@repo/ui/utils';
 
-import { checkbox, label } from '../../../core';
+import { checkbox, formField, label } from '../../../core';
 import { type OptionValue } from './group';
 
 const { Checkbox: CoreCheckbox } = checkbox;
@@ -25,6 +25,8 @@ export interface Props extends Omit<
   /** Native form field name — participates in `FormData` when set. */
   name?: string;
   disabled?: boolean;
+  /** Must be checked to submit. Falls back to the surrounding `Form.Field`. */
+  required?: boolean;
   icons?: Partial<{
     checked: React.ReactNode;
     unchecked: React.ReactNode;
@@ -48,6 +50,7 @@ const Checkbox = ({
   className,
   icons,
   disabled,
+  required,
   indeterminate = false,
   defaultChecked,
   checked: _checked,
@@ -66,6 +69,7 @@ const Checkbox = ({
     onChange: _onChange,
   });
 
+  const resolvedRequired = formField.useFieldRequired(required);
   const generatedId = useId();
   const id = idProp || generatedId;
   const labelId = `${id}-label`;
@@ -114,6 +118,7 @@ const Checkbox = ({
         value={itemValue}
         checked={checked}
         disabled={disabled}
+        required={resolvedRequired}
         onChange={e => {
           onChange(e.target.checked);
         }}
@@ -123,6 +128,7 @@ const Checkbox = ({
         role="checkbox"
         aria-checked={indeterminate ? 'mixed' : checked}
         aria-disabled={disabled}
+        aria-required={resolvedRequired}
         aria-label={ariaLabel}
         aria-labelledby={
           ariaLabelledBy ?? (children && !ariaLabel ? labelId : undefined)
@@ -156,10 +162,13 @@ const Checkbox = ({
         checked={checked}
         indeterminate={indeterminate}
         disabled={disabled}
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledBy}
-        aria-describedby={ariaDescribedBy}
-        aria-invalid={ariaInvalid}
+        required={resolvedRequired}
+        {...formField.definedProps({
+          'aria-label': ariaLabel,
+          'aria-labelledby': ariaLabelledBy,
+          'aria-describedby': ariaDescribedBy,
+          'aria-invalid': ariaInvalid,
+        })}
         // Keep the atom's established 4px radius after the Base UI migration;
         // tailwind-merge lets this override the core primitive's radius (#361).
         className={cn('rounded-sm', cursorClassName)}

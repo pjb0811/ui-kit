@@ -11,7 +11,7 @@ import {
 } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
-import { combobox, select } from '../../../core';
+import { combobox, formField, select } from '../../../core';
 import { CONTROL_HEIGHT, TRIGGER_TEXT } from '../../../lib/control-size';
 import { useLocale } from '../../../providers/config';
 import { Button } from '../button';
@@ -76,6 +76,7 @@ const SearchableSelect = ({
   emptyText: emptyTextProp,
   allowClear = true,
   size,
+  required,
   className,
   classNames,
   onChange,
@@ -93,18 +94,26 @@ const SearchableSelect = ({
     searchPlaceholderProp ?? localeText.searchPlaceholder;
   const emptyText = emptyTextProp ?? localeText.noResults;
   const { componentSize, locale } = useConfig();
+  const resolvedRequired = formField.useFieldRequired(required);
   const resolvedSize = size ?? componentSize ?? 'middle';
   const items = useSelectItems(options);
 
   return (
-    <Core items={items} onValueChange={value => onChange?.(value)} {...props}>
+    <Core
+      items={items}
+      required={resolvedRequired}
+      onValueChange={value => onChange?.(value)}
+      {...props}
+    >
       <ComboboxTrigger
         data-slot="select-trigger"
         data-size={resolvedSize}
-        aria-label={label}
-        aria-labelledby={ariaLabelledBy}
-        aria-describedby={ariaDescribedBy}
-        aria-invalid={ariaInvalid}
+        {...formField.definedProps({
+          'aria-label': label,
+          'aria-labelledby': ariaLabelledBy,
+          'aria-describedby': ariaDescribedBy,
+          'aria-invalid': ariaInvalid,
+        })}
         className={cn(
           select.selectTriggerStyles,
           CONTROL_HEIGHT[resolvedSize],

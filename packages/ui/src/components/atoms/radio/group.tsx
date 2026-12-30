@@ -7,7 +7,7 @@ import { useControllableState } from '@jbpark/use-hooks';
 
 import { cn } from '@repo/ui/utils';
 
-import { radio } from '../../../core';
+import { formField, radio } from '../../../core';
 import { Button } from '../button';
 import {
   type Option,
@@ -40,6 +40,8 @@ export interface Props extends Omit<
   buttonStyle?: 'solid' | 'outlined';
   size?: 'small' | 'middle' | 'large';
   disabled?: boolean;
+  /** A choice is needed to submit. Falls back to the surrounding `Form.Field`. */
+  required?: boolean;
   onChange?: (value: OptionValue) => void;
 }
 
@@ -54,6 +56,7 @@ const RadioGroup = ({
   buttonStyle = 'solid',
   size,
   disabled,
+  required,
   defaultValue,
   value: _value,
   onChange: _onChange = () => {},
@@ -64,6 +67,8 @@ const RadioGroup = ({
     defaultValue,
     onChange: _onChange,
   });
+
+  const resolvedRequired = formField.useFieldRequired(required);
 
   const options: Option[] = normalizeOptions(_options);
   warnOnDuplicateOptionValues(options, 'Radio.Group');
@@ -109,7 +114,7 @@ const RadioGroup = ({
         const checked = value === item.value;
 
         return (
-          <li
+          <formField.OptionItem
             key={`${index}-${String(item.value)}`}
             // `m-0` completes the list reset the `ul` above starts (#253):
             // without preflight, hosts that style prose lists still reach the
@@ -180,7 +185,7 @@ const RadioGroup = ({
                 {item.label}
               </Radio>
             )}
-          </li>
+          </formField.OptionItem>
         );
       })}
     </ul>
@@ -191,6 +196,7 @@ const RadioGroup = ({
       <Core
         className="block"
         name={name}
+        required={resolvedRequired}
         value={checkedItemValue}
         onValueChange={onValueChange}
       >

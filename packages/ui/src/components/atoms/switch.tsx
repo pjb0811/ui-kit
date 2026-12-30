@@ -5,7 +5,7 @@ import { useControllableState } from '@jbpark/use-hooks';
 import { type ComponentSize, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
-import { switchComponent } from '../../core';
+import { formField, switchComponent } from '../../core';
 
 const { Switch: Core } = switchComponent;
 
@@ -66,6 +66,10 @@ export interface Props extends Omit<
   defaultChecked?: boolean;
   checked?: boolean;
   disabled?: boolean;
+  /** Submits `on` under this name with the surrounding form while checked. */
+  name?: string;
+  /** Must be on to submit. Falls back to the surrounding `Form.Field`. */
+  required?: boolean;
   onChange?: (checked: boolean) => void;
   checkedChildren?: React.ReactNode;
   unCheckedChildren?: React.ReactNode;
@@ -80,6 +84,7 @@ const Switch = ({
   onChange: _onChange = () => {},
   checkedChildren,
   unCheckedChildren,
+  required,
   ...props
 }: Props) => {
   const [checked, onChange] = useControllableState<boolean>({
@@ -87,6 +92,8 @@ const Switch = ({
     defaultValue: defaultChecked ?? false,
     onChange: _onChange,
   });
+
+  const resolvedRequired = formField.useFieldRequired(required);
 
   const { componentSize } = useConfig();
   // `medium` is the deprecated spelling of `middle`; an explicit `size` wins,
@@ -100,6 +107,7 @@ const Switch = ({
   return (
     <Core
       checked={checked}
+      required={resolvedRequired}
       size={config.core}
       className={cn(
         'relative',

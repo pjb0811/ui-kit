@@ -5,7 +5,7 @@ import React from 'react';
 import { type ComponentSize, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
-import { select } from '../../../core';
+import { formField, select } from '../../../core';
 import { type Props as MultipleProps, MultipleSelect } from './multiple';
 import { type Props as SearchableProps, SearchableSelect } from './searchable';
 import { type AriaProps } from './searchable-options';
@@ -58,6 +58,7 @@ const StaticSelect = ({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- Do not forward the public mode switch to Base UI.
   searchable: _searchable,
   size,
+  required,
   className,
   placeholder,
   options,
@@ -69,6 +70,7 @@ const StaticSelect = ({
   ...props
 }: StaticProps) => {
   const { componentSize } = useConfig();
+  const resolvedRequired = formField.useFieldRequired(required);
   const items = options?.flatMap(option =>
     isGroup(option) ? option.options : option,
   );
@@ -76,6 +78,7 @@ const StaticSelect = ({
   return (
     <Core
       {...props}
+      required={resolvedRequired}
       items={items}
       onValueChange={value => {
         if (value !== null) {
@@ -85,10 +88,12 @@ const StaticSelect = ({
     >
       <SelectTrigger
         size={size ?? componentSize ?? 'middle'}
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledBy}
-        aria-describedby={ariaDescribedBy}
-        aria-invalid={ariaInvalid}
+        {...formField.definedProps({
+          'aria-label': ariaLabel,
+          'aria-labelledby': ariaLabelledBy,
+          'aria-describedby': ariaDescribedBy,
+          'aria-invalid': ariaInvalid,
+        })}
         className={cn('w-full max-w-48', className)}
       >
         <SelectValue placeholder={placeholder} />

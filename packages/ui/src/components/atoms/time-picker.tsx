@@ -8,6 +8,7 @@ import { CircleX } from 'lucide-react';
 import { type ComponentSize, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
+import { form, formField } from '../../core';
 import { useLocale } from '../../providers/config';
 import { Button } from './button';
 import { Input } from './input';
@@ -48,12 +49,14 @@ const TimePicker = ({
   size,
   disabled,
   readOnly,
+  required,
   className,
   classNames,
   ...props
 }: Props) => {
   const localeText = useLocale();
   const clearLabel = clearLabelProp ?? localeText.TimePicker.clear;
+  const resolvedRequired = formField.useFieldRequired(required);
   const generatedId = React.useId();
   const inputId = id ?? generatedId;
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -77,13 +80,22 @@ const TimePicker = ({
   };
 
   const handleClear = () => {
-    if (!isControlled && inputRef.current) {
-      inputRef.current.value = '';
-      setUncontrolledValue('');
+    const input = inputRef.current;
+
+    if (!input) {
+      return;
     }
 
-    onChange?.(null);
-    inputRef.current?.focus();
+    // Use the native setter so React detects the value change and emits the
+    // same ChangeEvent as typing, including for controlled inputs.
+    const setter = Object.getOwnPropertyDescriptor(
+      Object.getPrototypeOf(input),
+      'value',
+    )?.set;
+
+    setter?.call(input, '');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.focus();
   };
 
   return (
@@ -97,13 +109,14 @@ const TimePicker = ({
         </label>
       )}
       <div className="flex items-center gap-1">
-        <Input
+        <form.Field.Control
           {...props}
           ref={mergedRef}
           id={inputId}
-          size={resolvedSize}
+          render={<Input size={resolvedSize} />}
           type="time"
           step={minuteStep * 60}
+          required={resolvedRequired}
           disabled={disabled}
           readOnly={readOnly}
           value={isControlled ? (value ?? '') : undefined}

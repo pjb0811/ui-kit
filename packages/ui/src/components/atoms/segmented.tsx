@@ -4,9 +4,12 @@ import * as React from 'react';
 
 import { Toggle } from '@base-ui/react/toggle';
 import { ToggleGroup } from '@base-ui/react/toggle-group';
+import { useMergedRef } from '@jbpark/use-hooks';
 
 import { type ComponentSize, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
+
+import { formField } from '../../core';
 
 export interface Option {
   label: string;
@@ -63,6 +66,14 @@ const Segmented = ({
   classNames,
   disabled,
   orientation = 'horizontal',
+  ref,
+  id,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
+  onFocus,
+  onBlur,
   ...props
 }: Props) => {
   const normalizedOptions = options.map(option =>
@@ -81,6 +92,8 @@ const Segmented = ({
     option => option.value === selectedValue,
   );
   const { componentSize } = useConfig();
+  const group = React.useRef<HTMLDivElement>(null);
+  const mergedRef = useMergedRef(group, ref);
   const resolvedSize = size ?? componentSize ?? 'middle';
 
   const handleValueChange = (values: string[]) => {
@@ -98,54 +111,77 @@ const Segmented = ({
   };
 
   return (
-    <>
-      {name && selectedOption && (
-        <input
-          type="hidden"
-          name={name}
-          form={form}
-          disabled={disabled || selectedOption.disabled}
-          value={selectedOption.value}
-        />
-      )}
-      <ToggleGroup
-        {...props}
-        data-slot="segmented"
-        disabled={disabled}
-        orientation={orientation}
-        value={selectedValue === undefined ? [] : [selectedValue]}
-        onValueChange={handleValueChange}
-        className={cn(
-          `inline-flex w-fit gap-0.5 rounded-lg bg-muted p-0.5
-          data-[orientation=vertical]:flex-col`,
-          className,
-          //
-        )}
-      >
-        {normalizedOptions.map(option => (
-          <Toggle
-            key={option.value}
-            value={option.value}
-            disabled={option.disabled}
+    <formField.FieldControl
+      id={id}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy}
+      aria-describedby={ariaDescribedBy}
+      aria-invalid={ariaInvalid}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      value={
+        selectedOption && !selectedOption.disabled ? selectedOption.value : ''
+      }
+      name={name}
+      disabled={disabled}
+      focusControl={() =>
+        group.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus()
+      }
+    >
+      {({ controlProps, ...field }) => (
+        <>
+          {field.name && selectedOption && (
+            <input
+              type="hidden"
+              name={field.name}
+              form={form}
+              disabled={field.disabled || selectedOption.disabled}
+              value={selectedOption.value}
+            />
+          )}
+          <ToggleGroup
+            {...props}
+            {...controlProps}
+            ref={mergedRef}
+            data-slot="segmented"
+            disabled={field.disabled}
+            orientation={orientation}
+            value={selectedValue === undefined ? [] : [selectedValue]}
+            onValueChange={handleValueChange}
             className={cn(
-              `inline-flex items-center justify-center gap-1.5 rounded-md
-              font-medium whitespace-nowrap text-muted-foreground outline-none
-              hover:text-foreground focus-visible:ring-[3px]
-              focus-visible:ring-ring/50 disabled:cursor-not-allowed
-              disabled:opacity-50 data-pressed:bg-background
-              data-pressed:text-foreground data-pressed:shadow-xs`,
-              sizeClasses[resolvedSize],
-              classNames?.item,
-              selectedValue === option.value && classNames?.activeItem,
+              `inline-flex w-fit gap-0.5 rounded-lg bg-muted p-0.5
+              aria-invalid:ring-1 aria-invalid:ring-destructive
+              data-[orientation=vertical]:flex-col`,
+              className,
               //
             )}
           >
-            {option.icon}
-            {option.label}
-          </Toggle>
-        ))}
-      </ToggleGroup>
-    </>
+            {normalizedOptions.map(option => (
+              <Toggle
+                key={option.value}
+                value={option.value}
+                disabled={option.disabled}
+                className={cn(
+                  `inline-flex items-center justify-center gap-1.5 rounded-md
+                  font-medium whitespace-nowrap text-muted-foreground
+                  outline-none hover:text-foreground focus-visible:ring-[3px]
+                  focus-visible:ring-ring/50 disabled:cursor-not-allowed
+                  disabled:opacity-50 data-pressed:bg-background
+                  data-pressed:text-foreground data-pressed:shadow-xs`,
+                  sizeClasses[resolvedSize],
+                  classNames?.item,
+                  selectedValue === option.value && classNames?.activeItem,
+                  //
+                )}
+              >
+                {option.icon}
+                {option.label}
+              </Toggle>
+            ))}
+          </ToggleGroup>
+        </>
+      )}
+    </formField.FieldControl>
   );
 };
 

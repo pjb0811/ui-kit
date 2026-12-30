@@ -15,6 +15,7 @@ import { Star } from 'lucide-react';
 import { useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
+import { formField } from '../../core';
 import { formatLocale, useLocale } from '../../providers/config';
 import { Button } from './button';
 
@@ -32,6 +33,8 @@ export interface Props extends Omit<
   allowClear?: boolean;
   disabled?: boolean;
   readOnly?: boolean;
+  /** A rating is needed to submit. Falls back to the surrounding `Form.Field`. */
+  required?: boolean;
   name?: string;
   icon?: ReactNode;
   /** Overrides the locale's `Rate.item`. */
@@ -49,6 +52,7 @@ const Rate = ({
   allowClear = true,
   disabled = false,
   readOnly = false,
+  required,
   name,
   icon,
   getItemLabel,
@@ -61,6 +65,8 @@ const Rate = ({
   'aria-describedby': ariaDescribedBy,
   ...props
 }: Props) => {
+  const field = formField.useFormField();
+  const resolvedRequired = formField.useFieldRequired(required);
   const total = Number.isFinite(count) ? Math.max(1, Math.floor(count)) : 5;
   const [internalValue, setInternalValue] = useState(defaultValue);
   const rawValue = value ?? internalValue;
@@ -105,13 +111,16 @@ const Rate = ({
         {...props}
         data-slot="rate"
         dir={dir ?? resolvedDirection}
-        aria-label={
-          ariaLabel ?? (ariaLabelledBy ? undefined : localeText.label)
-        }
-        aria-labelledby={ariaLabelledBy}
+        {...formField.definedProps({
+          'aria-label':
+            ariaLabel ??
+            (ariaLabelledBy || field?.hasLabel ? undefined : localeText.label),
+          'aria-labelledby': ariaLabelledBy,
+        })}
         aria-describedby={[ariaDescribedBy, statusId].filter(Boolean).join(' ')}
         disabled={disabled}
         readOnly={readOnly}
+        required={resolvedRequired}
         name={name}
         value={score === 0 ? '' : String(score)}
         onValueChange={next => changeValue(Number(next))}
@@ -125,51 +134,53 @@ const Rate = ({
           const isFilled = itemScore <= score;
 
           return (
-            <Radio.Root
-              key={itemScore}
-              value={String(itemScore)}
-              nativeButton
-              data-slot="rate-item"
-              data-filled={isFilled ? '' : undefined}
-              aria-label={itemLabel(itemScore)}
-              onClick={event => {
-                if (
-                  allowClear &&
-                  itemScore === score &&
-                  !disabled &&
-                  !readOnly
-                ) {
-                  event.preventDefault();
-                  changeValue(0);
+            <formField.OptionScope key={itemScore}>
+              <Radio.Root
+                value={String(itemScore)}
+                nativeButton
+                data-slot="rate-item"
+                data-filled={isFilled ? '' : undefined}
+                aria-label={itemLabel(itemScore)}
+                onClick={event => {
+                  if (
+                    allowClear &&
+                    itemScore === score &&
+                    !disabled &&
+                    !readOnly
+                  ) {
+                    event.preventDefault();
+                    changeValue(0);
+                  }
+                }}
+                render={
+                  <Button
+                    variant="text"
+                    size="small"
+                    disabled={disabled}
+                    className={cn(
+                      'size-8 shrink-0 p-1 text-muted-foreground',
+                      'aria-invalid:text-destructive',
+                      readOnly && 'cursor-default',
+                      isFilled && 'text-primary',
+                      classNames?.item,
+                      isFilled && classNames?.filledItem, //
+                    )}
+                  />
                 }
-              }}
-              render={
-                <Button
-                  variant="text"
-                  size="small"
-                  disabled={disabled}
-                  className={cn(
-                    'size-8 shrink-0 p-1 text-muted-foreground',
-                    readOnly && 'cursor-default',
-                    isFilled && 'text-primary',
-                    classNames?.item,
-                    isFilled && classNames?.filledItem, //
-                  )}
-                />
-              }
-            >
-              <span
-                data-slot="rate-icon"
-                aria-hidden="true"
-                className={cn(
-                  'flex size-5 items-center justify-center [&>svg]:size-full',
-                  isFilled && '[&>svg]:fill-current',
-                  classNames?.icon, //
-                )}
               >
-                {icon ?? <Star />}
-              </span>
-            </Radio.Root>
+                <span
+                  data-slot="rate-icon"
+                  aria-hidden="true"
+                  className={cn(
+                    'flex size-5 items-center justify-center [&>svg]:size-full',
+                    isFilled && '[&>svg]:fill-current',
+                    classNames?.icon, //
+                  )}
+                >
+                  {icon ?? <Star />}
+                </span>
+              </Radio.Root>
+            </formField.OptionScope>
           );
         })}
         <span
