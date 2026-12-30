@@ -49,7 +49,7 @@ Basic UI building blocks
 | **Checkbox**       | A single checkbox, or a group sharing one value               | `Group`                               |
 | **CodeEditor**     | CodeMirror 6 editing surface (subpath-only, see below)        | -                                     |
 | **ColorPicker**    | A swatch that opens a popover for picking a hex colour        | -                                     |
-| **DatePicker**     | A button that opens a calendar popover for a single date      | -                                     |
+| **DatePicker**     | A button that opens a calendar popover for a date or a range  | `Range`                               |
 | **Divider**        | A horizontal or vertical separator, optionally labeled        | -                                     |
 | **FloatButton**    | A circular button fixed to a corner of the viewport           | `BackTop`                             |
 | **Input**          | A text input, with search, number, OTP and multiline variants | `Search`, `Number`, `OTP`, `TextArea` |

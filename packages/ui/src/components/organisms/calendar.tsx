@@ -14,6 +14,7 @@ import { useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { calendar } from '../../core';
+import { createIsDateDisabled } from '../../lib/date-limits';
 
 type CellRenderer = (date: Date) => ReactNode;
 
@@ -115,11 +116,11 @@ const Calendar = ({
   });
   const resolvedToday =
     today ?? (browserDay === undefined ? NO_TODAY : new Date(browserDay));
-  const disabled = [
-    ...(disabledDate ? [disabledDate] : []),
-    ...(minDate ? [{ before: minDate }] : []),
-    ...(maxDate ? [{ after: maxDate }] : []),
-  ];
+  const isDateDisabled = createIsDateDisabled({
+    minDate,
+    maxDate,
+    disabledDate,
+  });
 
   return (
     <div
@@ -140,7 +141,7 @@ const Calendar = ({
           month={visibleMonth}
           onMonthChange={setVisibleMonth}
           today={resolvedToday}
-          disabled={disabled}
+          disabled={isDateDisabled}
           locale={locale}
           weekStartsOn={weekStartsOn}
           dir={dir ?? direction}

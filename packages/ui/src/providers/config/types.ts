@@ -113,7 +113,21 @@ export interface Locale {
   DatePicker?: {
     placeholder?: string;
     time?: string;
-    /** A date-fns locale for the formatted date, e.g. `ko` from `date-fns/locale`. */
+    /** Label of the calendar's month buttons as a group. */
+    navigation?: string;
+    previousMonth?: string;
+    nextMonth?: string;
+    /** Screen-reader words around a day's date in the calendar. */
+    today?: string;
+    selected?: string;
+    rangeStart?: string;
+    rangeEnd?: string;
+    inRange?: string;
+    /** `DatePicker.Range` text: the empty trigger and the hint in the popup. */
+    rangePlaceholder?: string;
+    chooseStart?: string;
+    chooseEnd?: string;
+    /** A date-fns locale for the formatted date and the calendar, e.g. `ko` from `date-fns/locale`. */
     dateLocale?: DateFnsLocale;
   };
   InputNumber?: { decrease?: string; increase?: string };

@@ -116,16 +116,16 @@ function Calendar({
         ),
         day: cn(
           `group/day relative aspect-square h-full w-full p-0 text-center
-          select-none [&:first-child[data-selected=true]_button]:rounded-l-md
-          [&:last-child[data-selected=true]_button]:rounded-r-md`,
+          select-none [&:first-child[data-selected=true]_button]:rounded-s-md
+          [&:last-child[data-selected=true]_button]:rounded-e-md`,
           defaultClassNames.day,
         ),
         range_start: cn(
-          'rounded-l-md bg-accent',
+          'rounded-s-md bg-accent',
           defaultClassNames.range_start,
         ),
         range_middle: cn('rounded-none', defaultClassNames.range_middle),
-        range_end: cn('rounded-r-md bg-accent', defaultClassNames.range_end),
+        range_end: cn('rounded-e-md bg-accent', defaultClassNames.range_end),
         today: cn(
           `rounded-md bg-accent text-accent-foreground
           data-[selected=true]:rounded-none`,

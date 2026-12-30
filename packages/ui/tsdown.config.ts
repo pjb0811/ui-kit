@@ -44,7 +44,7 @@ export default defineConfig({
     Layout: 'src/components/templates/layout/index.ts',
     Checkbox: 'src/components/atoms/checkbox/index.ts',
     ColorPicker: 'src/components/atoms/color-picker.tsx',
-    DatePicker: 'src/components/atoms/date-picker.tsx',
+    DatePicker: 'src/components/atoms/date-picker/index.ts',
     FloatButton: 'src/components/atoms/float-button/index.ts',
     Input: 'src/components/atoms/input/index.ts',
     Popover: 'src/components/atoms/popover.tsx',
