@@ -6,9 +6,11 @@ import { useControllableState } from '@jbpark/use-hooks';
 import { format } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 
+import { type ComponentSize, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { calendar } from '../../core';
+import { TRIGGER_TEXT } from '../../lib/control-size';
 import { useLocale } from '../../providers/config';
 import { Button } from './button';
 import { Popover } from './popover';
@@ -25,6 +27,11 @@ interface Props extends Pick<
   placeholder?: string;
   className?: string;
   disabled?: boolean;
+  /**
+   * Control size, falling back to the nearest `Config`'s `componentSize`, then
+   * `middle`.
+   */
+  size?: ComponentSize;
   /** Pick a local date and time together. Optionally configure the minute interval. */
   showTime?: boolean | { minuteStep?: number };
   /**
@@ -48,6 +55,7 @@ const DatePicker = ({
   placeholder: placeholderProp,
   className,
   disabled,
+  size,
   showTime = false,
   name,
   form,
@@ -55,6 +63,8 @@ const DatePicker = ({
   ...triggerProps
 }: Props) => {
   const localeText = useLocale();
+  const { componentSize } = useConfig();
+  const resolvedSize = size ?? componentSize ?? 'middle';
   const placeholder = placeholderProp ?? localeText.DatePicker.placeholder;
   const [value, onChange] = useControllableState<Date | undefined>({
     value: _value,
@@ -154,11 +164,13 @@ const DatePicker = ({
       >
         <Button
           {...triggerProps}
+          size={resolvedSize}
           icon={<CalendarIcon />}
           data-empty={!value}
           disabled={disabled}
           className={cn(
             'w-full justify-start text-left font-normal',
+            TRIGGER_TEXT[resolvedSize],
             'data-[empty=true]:text-muted-foreground',
             className,
             //

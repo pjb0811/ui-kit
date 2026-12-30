@@ -5,16 +5,27 @@ import { useRef, useState } from 'react';
 import { useMergedRef } from '@jbpark/use-hooks';
 import { CircleX, Search as SearchOutlined } from 'lucide-react';
 
-import { DEFAULT_LOCALE, useConfig } from '@repo/ui/providers';
+import {
+  type ComponentSize,
+  DEFAULT_LOCALE,
+  useConfig,
+} from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
-import { input } from '../../../core';
 import { useLocale } from '../../../providers/config';
 import { Button } from '../button';
+import { Input } from './input';
 
-const { Input: Core } = input;
-
-export interface Props extends React.ComponentPropsWithRef<'input'> {
+export interface Props extends Omit<
+  React.ComponentPropsWithRef<'input'>,
+  'size'
+> {
+  /**
+   * Size of the input and its button, falling back to the nearest `Config`'s
+   * `componentSize`, then `middle`. A number sets the native `size` attribute
+   * of the input instead.
+   */
+  size?: ComponentSize | number;
   allowClear?: boolean;
   /** Accessible name of the search button. Defaults to the locale's `search`. */
   searchLabel?: string;
@@ -23,6 +34,7 @@ export interface Props extends React.ComponentPropsWithRef<'input'> {
 
 const Search = ({
   ref,
+  size,
   className,
   defaultValue,
   value,
@@ -88,8 +100,9 @@ const Search = ({
           //
         )}
       >
-        <Core
+        <Input
           {...props}
+          size={size}
           ref={mergedRef}
           inputMode="search"
           type="search"
@@ -146,11 +159,8 @@ const Search = ({
         icon={<SearchOutlined />}
         aria-label={searchLabel ?? localeText.search}
         disabled={disabled}
-        className={cn(
-          'rounded-l-none',
-          'size-9',
-          //
-        )}
+        size={typeof size === 'number' ? undefined : size}
+        className="rounded-l-none"
         onClick={onSearch}
       />
     </div>

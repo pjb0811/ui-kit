@@ -39,21 +39,22 @@ Native input props and `ref` target the actual input. Use `name` and `form` to s
 
 ## Props
 
-| Prop                         | Type                                                                | Default                   |
-| ---------------------------- | ------------------------------------------------------------------- | ------------------------- |
-| `options`                    | `readonly AutoCompleteOption[]`                                     | required                  |
-| `value` / `defaultValue`     | `string`                                                            | empty text                |
-| `onChange`                   | `(value: string) => void`                                           | —                         |
-| `onSelect`                   | `(value: string, option: AutoCompleteOption) => void`               | —                         |
-| `filterOption`               | `false \| ((query: string, option: AutoCompleteOption) => boolean)` | substring matching        |
-| `allowClear`                 | `boolean`                                                           | `true`                    |
-| `clearLabel`                 | `string`                                                            | Config locale clear label |
-| `emptyText`                  | `ReactNode`                                                         | `No suggestions`          |
-| `open` / `defaultOpen`       | `boolean`                                                           | Base UI default           |
-| `onOpenChange`               | `(open: boolean) => void`                                           | —                         |
-| `container`                  | `HTMLElement`                                                       | Config container          |
-| `className`                  | `string`                                                            | —                         |
-| `classNames`                 | `input`, `clear`, `content`, `list`, `option`, `empty`              | —                         |
-| Native input props and `ref` | native input attributes and `HTMLInputElement` ref                  | —                         |
+| Prop                         | Type                                                                | Default                              |
+| ---------------------------- | ------------------------------------------------------------------- | ------------------------------------ |
+| `options`                    | `readonly AutoCompleteOption[]`                                     | required                             |
+| `value` / `defaultValue`     | `string`                                                            | empty text                           |
+| `onChange`                   | `(value: string) => void`                                           | —                                    |
+| `onSelect`                   | `(value: string, option: AutoCompleteOption) => void`               | —                                    |
+| `filterOption`               | `false \| ((query: string, option: AutoCompleteOption) => boolean)` | substring matching                   |
+| `size`                       | `'small' \| 'middle' \| 'large'`                                    | `Config.componentSize` or `'middle'` |
+| `allowClear`                 | `boolean`                                                           | `true`                               |
+| `clearLabel`                 | `string`                                                            | Config locale clear label            |
+| `emptyText`                  | `ReactNode`                                                         | `No suggestions`                     |
+| `open` / `defaultOpen`       | `boolean`                                                           | Base UI default                      |
+| `onOpenChange`               | `(open: boolean) => void`                                           | —                                    |
+| `container`                  | `HTMLElement`                                                       | Config container                     |
+| `className`                  | `string`                                                            | —                                    |
+| `classNames`                 | `input`, `clear`, `content`, `list`, `option`, `empty`              | —                                    |
+| Native input props and `ref` | native input attributes and `HTMLInputElement` ref                  | —                                    |
 
 The input is always text-based; native `type`, `size`, `children`, and native `onChange`/`onSelect` are replaced by this component's contract. Theme and direction inherit Config, with an explicit `dir` override. Suggestions use eagerly supplied data; grouped/multiple selection, virtualization, and inline completion are outside this API.

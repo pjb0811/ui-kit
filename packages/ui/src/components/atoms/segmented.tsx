@@ -15,10 +15,12 @@ export interface Option {
   disabled?: boolean;
 }
 
+// Each item is the shared control height minus the group's 2px padding on both
+// sides, so the whole group lines up with other controls.
 const sizeClasses: Record<ComponentSize, string> = {
-  small: 'min-h-7 px-2 text-xs',
-  middle: 'min-h-8 px-3 text-sm',
-  large: 'min-h-10 px-4 text-base',
+  small: 'min-h-5 px-2 text-xs',
+  middle: 'min-h-7 px-3 text-sm',
+  large: 'min-h-9 px-4 text-base',
 };
 
 export interface Props extends Omit<
@@ -114,7 +116,7 @@ const Segmented = ({
         value={selectedValue === undefined ? [] : [selectedValue]}
         onValueChange={handleValueChange}
         className={cn(
-          `inline-flex w-fit gap-0.5 rounded-lg bg-muted p-1
+          `inline-flex w-fit gap-0.5 rounded-lg bg-muted p-0.5
           data-[orientation=vertical]:flex-col`,
           className,
           //

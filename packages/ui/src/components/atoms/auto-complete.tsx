@@ -4,7 +4,11 @@ import type { ComponentPropsWithRef, ReactNode } from 'react';
 
 import { XIcon } from 'lucide-react';
 
-import { DEFAULT_LOCALE, useConfig } from '@repo/ui/providers';
+import {
+  type ComponentSize,
+  DEFAULT_LOCALE,
+  useConfig,
+} from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { autocomplete } from '../../core';
@@ -34,6 +38,11 @@ export interface Props extends Omit<
   onChange?: (value: string) => void;
   onSelect?: (value: string, option: Option) => void;
   filterOption?: false | ((query: string, option: Option) => boolean);
+  /**
+   * Control size, falling back to the nearest `Config`'s `componentSize`, then
+   * `middle`.
+   */
+  size?: ComponentSize;
   allowClear?: boolean;
   clearLabel?: string;
   emptyText?: ReactNode;
@@ -58,6 +67,7 @@ const AutoComplete = ({
   onChange,
   onSelect,
   filterOption,
+  size,
   allowClear = true,
   clearLabel,
   emptyText: emptyTextProp,
@@ -78,7 +88,8 @@ const AutoComplete = ({
 }: Props) => {
   const localeText = useLocale();
   const emptyText = emptyTextProp ?? localeText.AutoComplete.empty;
-  const { direction, locale } = useConfig();
+  const { componentSize, direction, locale } = useConfig();
+  const resolvedSize = size ?? componentSize ?? 'middle';
   const {
     Autocomplete: Root,
     AutocompleteInput,
@@ -94,7 +105,7 @@ const AutoComplete = ({
       data-slot="auto-complete"
       dir={dir ?? direction}
       className={cn(
-        'relative w-full min-w-0',
+        'relative flex w-full min-w-0',
         className, //
       )}
     >
@@ -135,6 +146,7 @@ const AutoComplete = ({
           }}
           render={
             <Input
+              size={resolvedSize}
               className={cn(
                 allowClear && !readOnly && 'pe-10',
                 classNames?.input, //
@@ -147,7 +159,8 @@ const AutoComplete = ({
             aria-label={clearLabel ?? locale.clear ?? DEFAULT_LOCALE.clear}
             render={<Button variant="text" size="small" />}
             className={cn(
-              'absolute end-1 top-1/2 size-7 -translate-y-1/2 p-0',
+              'absolute end-1 top-1/2 -translate-y-1/2 p-0',
+              resolvedSize === 'small' ? 'size-5' : 'size-7',
               classNames?.clear, //
             )}
           >

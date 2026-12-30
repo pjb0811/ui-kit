@@ -9,6 +9,7 @@ import { cn } from '@repo/ui/utils';
 
 import { button } from '../../core';
 import { type PresetColor } from '../../lib/colors';
+import { CONTROL_HEIGHT, CONTROL_SQUARE } from '../../lib/control-size';
 
 const Core = button.Button;
 
@@ -206,16 +207,16 @@ const shadcnSizeToSize: Record<ShadcnSize, OwnSize> = {
 /** The `size` words that also mean "render this icon-only". */
 const ICON_SIZES = new Set<string>(['icon', 'icon-xs', 'icon-sm', 'icon-lg']);
 
-const sizesClasses: Record<string, string> = {
-  small: 'h-6 px-3 text-sm',
-  middle: 'h-8 px-4 text-base',
-  large: 'h-10 px-5 text-lg',
+const sizesClasses: Record<OwnSize, string> = {
+  small: 'px-3 text-sm',
+  middle: 'px-4 text-base',
+  large: 'px-5 text-lg',
 };
 
-const iconClasses: Record<string, string> = {
-  small: `size-6 [&_svg:not([class*='size-'])]:size-3`,
-  middle: `size-8 [&_svg:not([class*='size-'])]:size-4`,
-  large: `size-10 [&_svg:not([class*='size-'])]:size-5`,
+const iconClasses: Record<OwnSize, string> = {
+  small: `[&_svg:not([class*='size-'])]:size-3`,
+  middle: `[&_svg:not([class*='size-'])]:size-4`,
+  large: `[&_svg:not([class*='size-'])]:size-5`,
 };
 
 const shapesClasses = {
@@ -317,8 +318,13 @@ const Button = ({
         'h-auto py-0',
         'transition-all',
         variantClasses[resolvedVariant],
+        CONTROL_HEIGHT[resolvedSize],
         sizesClasses[resolvedSize],
-        iconOnly && ['p-0', iconClasses[resolvedSize]],
+        iconOnly && [
+          'p-0',
+          CONTROL_SQUARE[resolvedSize],
+          iconClasses[resolvedSize],
+        ],
         shapesClasses[resolvedShape],
         block && 'w-full',
         colored &&

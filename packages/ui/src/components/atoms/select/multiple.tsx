@@ -4,10 +4,15 @@ import { type ReactNode, useMemo } from 'react';
 
 import { ChevronDownIcon, XIcon } from 'lucide-react';
 
-import { DEFAULT_LOCALE, useConfig } from '@repo/ui/providers';
+import {
+  type ComponentSize,
+  DEFAULT_LOCALE,
+  useConfig,
+} from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { combobox, select } from '../../../core';
+import { CONTROL_MIN_HEIGHT, TRIGGER_TEXT } from '../../../lib/control-size';
 import { useLocale } from '../../../providers/config';
 import { Button } from '../button';
 import { Input } from '../input';
@@ -33,6 +38,14 @@ const {
   ComboboxValue,
 } = combobox;
 
+// With the border and one row of content (20px at `small`, 24px above it), the
+// padding adds up to the shared control height.
+const paddingClasses: Record<ComponentSize, string> = {
+  small: 'py-px',
+  middle: 'py-0.75',
+  large: 'py-1.75',
+};
+
 export interface Props
   extends
     Omit<
@@ -48,6 +61,11 @@ export interface Props
     AriaProps {
   searchable: true;
   multiple: true;
+  /**
+   * Control size, falling back to the nearest `Config`'s `componentSize`, then
+   * `middle`.
+   */
+  size?: ComponentSize;
   /** Accessible name for the multi-select input. */
   label: string;
   options: (Option | OptionGroup)[];
@@ -74,6 +92,7 @@ const MultipleSelect = ({
   searchPlaceholder: searchPlaceholderProp,
   emptyText: emptyTextProp,
   allowClear = true,
+  size,
   chipDescription = 'Press Backspace or Delete to remove',
   inputDescription = count =>
     `${count} selected. From the start of the input, press Left Arrow to focus selected options`,
@@ -94,7 +113,9 @@ const MultipleSelect = ({
   const searchPlaceholder =
     searchPlaceholderProp ?? localeText.searchPlaceholder;
   const emptyText = emptyTextProp ?? localeText.noResults;
-  const { locale } = useConfig();
+  const { componentSize, locale } = useConfig();
+  const resolvedSize = size ?? componentSize ?? 'middle';
+  const iconButtonClassName = resolvedSize === 'small' ? 'size-5' : undefined;
   const items = useSelectItems(options);
   const labels = useMemo(() => {
     const result = new Map<string, string>();
@@ -128,7 +149,10 @@ const MultipleSelect = ({
         data-slot="select-multiple-input-group"
         className={cn(
           select.selectTriggerStyles,
-          'h-auto min-h-9 w-full max-w-64 flex-wrap gap-1 py-1',
+          TRIGGER_TEXT[resolvedSize],
+          CONTROL_MIN_HEIGHT[resolvedSize],
+          paddingClasses[resolvedSize],
+          'w-full max-w-64 flex-wrap gap-1',
           className,
         )}
       >
@@ -174,6 +198,7 @@ const MultipleSelect = ({
               <ComboboxInput
                 render={
                   <Input
+                    size={resolvedSize}
                     aria-label={label}
                     aria-labelledby={ariaLabelledBy}
                     aria-describedby={ariaDescribedBy}
@@ -187,8 +212,9 @@ const MultipleSelect = ({
                       values.length > 0 ? searchPlaceholder : placeholder
                     }
                     className={cn(
-                      `h-6 min-w-16 flex-1 border-0 bg-transparent px-0 py-0
+                      `min-w-16 flex-1 border-0 bg-transparent px-0 py-0
                       shadow-none focus-visible:border-0 focus-visible:ring-0`,
+                      resolvedSize === 'small' ? 'h-5' : 'h-6',
                       classNames?.input,
                     )}
                   />
@@ -206,6 +232,7 @@ const MultipleSelect = ({
                 size="icon-sm"
                 icon={<XIcon />}
                 aria-label={locale.clear ?? DEFAULT_LOCALE.clear}
+                className={iconButtonClassName}
               />
             }
           >
@@ -219,6 +246,7 @@ const MultipleSelect = ({
               size="icon-sm"
               icon={<ChevronDownIcon />}
               aria-label={locale.expand ?? DEFAULT_LOCALE.expand}
+              className={iconButtonClassName}
             />
           }
         />

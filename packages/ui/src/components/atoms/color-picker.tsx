@@ -4,9 +4,18 @@ import { HexColorPicker } from 'react-colorful';
 
 import { useControllableState } from '@jbpark/use-hooks';
 
+import { type ComponentSize, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
+import { CONTROL_HEIGHT } from '../../lib/control-size';
 import { Popover } from './popover';
+
+// The control height minus the trigger's border and padding.
+const swatchClasses: Record<ComponentSize, string> = {
+  small: 'size-4.5',
+  middle: 'size-6.5',
+  large: 'size-8.5',
+};
 
 export interface Props extends Omit<
   React.ComponentPropsWithoutRef<'div'>,
@@ -16,6 +25,11 @@ export interface Props extends Omit<
   value?: string;
   showText?: boolean;
   disabled?: boolean;
+  /**
+   * Control size, falling back to the nearest `Config`'s `componentSize`, then
+   * `middle`.
+   */
+  size?: ComponentSize;
   onChange?: (color: string) => void;
   open?: boolean;
   defaultOpen?: boolean;
@@ -31,6 +45,7 @@ const ColorPicker = ({
   value: _value,
   showText,
   disabled,
+  size,
   className,
   onChange: _onChange = () => {},
   open: _open,
@@ -40,6 +55,8 @@ const ColorPicker = ({
   form,
   ...props
 }: Props) => {
+  const { componentSize } = useConfig();
+  const resolvedSize = size ?? componentSize ?? 'middle';
   const [value, setValue] = useControllableState<string>({
     value: _value,
     defaultValue: defaultValue ?? '#fff',
@@ -83,6 +100,7 @@ const ColorPicker = ({
           className={cn(
             'inline-flex items-center',
             'rounded border p-0.5',
+            CONTROL_HEIGHT[resolvedSize],
             disabled && 'cursor-not-allowed opacity-50',
             className,
           )}
@@ -99,14 +117,21 @@ const ColorPicker = ({
         >
           <div
             className={cn(
-              'size-6 rounded border',
+              'rounded border',
+              swatchClasses[resolvedSize],
               'shadow-sm',
               disabled ? 'cursor-not-allowed' : 'cursor-pointer',
             )}
             style={{ backgroundColor: value }}
           />
           {showText && (
-            <span className="px-1 font-mono text-sm font-medium">
+            <span
+              className={cn(
+                'px-1 font-mono font-medium',
+                resolvedSize === 'large' ? 'text-base' : 'text-sm',
+                //
+              )}
+            >
               {value.toUpperCase()}
             </span>
           )}

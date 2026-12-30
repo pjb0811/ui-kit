@@ -12,12 +12,6 @@ import { useLocale } from '../../providers/config';
 import { Button } from './button';
 import { Input } from './input';
 
-const sizes: Record<ComponentSize, string> = {
-  small: 'h-8',
-  middle: 'h-9',
-  large: 'h-10',
-};
-
 export interface Props extends Omit<
   React.ComponentPropsWithRef<'input'>,
   'children' | 'defaultValue' | 'onChange' | 'size' | 'step' | 'type' | 'value'
@@ -107,6 +101,7 @@ const TimePicker = ({
           {...props}
           ref={mergedRef}
           id={inputId}
+          size={resolvedSize}
           type="time"
           step={minuteStep * 60}
           disabled={disabled}
@@ -116,7 +111,6 @@ const TimePicker = ({
           onChange={handleChange}
           className={cn(
             'min-w-0 flex-1',
-            sizes[resolvedSize],
             classNames?.input,
             //
           )}

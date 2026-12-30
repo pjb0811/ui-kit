@@ -7,15 +7,10 @@ import { OTPField, type OTPFieldRoot } from '@base-ui/react/otp-field';
 import { type ComponentSize, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
+import { CONTROL_SQUARE } from '../../../lib/control-size';
 import { Input } from './input';
 
 declare const process: { env: { NODE_ENV?: string } };
-
-const sizes: Record<ComponentSize, string> = {
-  small: 'h-8 w-8',
-  middle: 'h-9 w-9',
-  large: 'h-10 w-10',
-};
 
 export interface Props extends Omit<
   React.ComponentProps<typeof OTPField.Root>,
@@ -64,6 +59,7 @@ const OTP = ({
   const generatedId = React.useId();
   const inputId = id ?? generatedId;
   const { componentSize } = useConfig();
+  const resolvedSize = size ?? componentSize ?? 'middle';
   const isValidLength = Number.isSafeInteger(length) && length > 0;
   const count = isValidLength ? length : 6;
 
@@ -108,13 +104,13 @@ const OTP = ({
           <OTPField.Input
             key={index}
             ref={index === 0 ? inputRef : undefined}
-            render={<Input />}
+            render={<Input size={resolvedSize} />}
             placeholder={placeholder}
             aria-label={index === 0 ? ariaLabel : getSlotLabel(index, count)}
             aria-labelledby={index === 0 ? labelledBy : undefined}
             className={cn(
               'shrink-0 px-0 text-center tabular-nums',
-              sizes[size ?? componentSize ?? 'middle'],
+              CONTROL_SQUARE[resolvedSize],
               classNames?.input,
               //
             )}

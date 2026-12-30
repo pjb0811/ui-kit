@@ -30,16 +30,25 @@ import { Input } from '@jbpark/ui-kit';
 
 ## Input {/* #input */}
 
-A thin wrapper with no props beyond `React.ComponentPropsWithRef<'input'>`.
+Accepts `React.ComponentPropsWithRef<'input'>`, with a wider `size`:
+
+| Prop   | Type                                       | Default                              |
+| ------ | ------------------------------------------ | ------------------------------------ |
+| `size` | `'small' \| 'middle' \| 'large' \| number` | `Config.componentSize` or `'middle'` |
+
+Single-line form controls and `Button` share one height scale, so they line up
+in a row: 24px for `small`, 32px for `middle` and 40px for `large`. A number is
+the native `size` attribute, which sets the width in characters.
 
 ## Input.Search {/* #input-search */}
 
-| Prop          | Type                                                                          | Default                |
-| ------------- | ----------------------------------------------------------------------------- | ---------------------- |
-| `allowClear`  | `boolean`                                                                     | `true`                 |
-| `onChange`    | `(e: ChangeEvent<HTMLInputElement> \| { target: { value: string } }) => void` | -                      |
-| `onSearch`    | `(value: string) => void`                                                     | -                      |
-| `searchLabel` | `string` (accessible name of the search button)                               | Config locale `search` |
+| Prop          | Type                                                                          | Default                              |
+| ------------- | ----------------------------------------------------------------------------- | ------------------------------------ |
+| `allowClear`  | `boolean`                                                                     | `true`                               |
+| `onChange`    | `(e: ChangeEvent<HTMLInputElement> \| { target: { value: string } }) => void` | -                                    |
+| `onSearch`    | `(value: string) => void`                                                     | -                                    |
+| `searchLabel` | `string` (accessible name of the search button)                               | Config locale `search`               |
+| `size`        | `'small' \| 'middle' \| 'large' \| number`                                    | `Config.componentSize` or `'middle'` |
 
 `onSearch` fires on pressing Enter or clicking the search button. Also
 accepts the rest of `React.ComponentPropsWithRef<'input'>`.

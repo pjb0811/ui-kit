@@ -1,5 +1,8 @@
+'use client';
+
 import React from 'react';
 
+import { type ComponentSize, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { select } from '../../../core';
@@ -37,6 +40,11 @@ interface StaticProps
     Omit<React.ComponentProps<typeof Core>, 'onValueChange' | 'items'>,
     AriaProps {
   searchable?: false;
+  /**
+   * Control size, falling back to the nearest `Config`'s `componentSize`, then
+   * `middle`.
+   */
+  size?: ComponentSize;
   placeholder?: string;
   className?: string;
   options?: (Option | OptionGroup)[];
@@ -49,6 +57,7 @@ export type Props = StaticProps | SearchableProps | MultipleProps;
 const StaticSelect = ({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- Do not forward the public mode switch to Base UI.
   searchable: _searchable,
+  size,
   className,
   placeholder,
   options,
@@ -59,6 +68,7 @@ const StaticSelect = ({
   'aria-invalid': ariaInvalid,
   ...props
 }: StaticProps) => {
+  const { componentSize } = useConfig();
   const items = options?.flatMap(option =>
     isGroup(option) ? option.options : option,
   );
@@ -74,6 +84,7 @@ const StaticSelect = ({
       }}
     >
       <SelectTrigger
+        size={size ?? componentSize ?? 'middle'}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         aria-describedby={ariaDescribedBy}
