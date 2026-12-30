@@ -102,6 +102,7 @@ const sidebars: SidebarsConfig = {
         'components/molecules/dropdown',
         'components/molecules/menu',
         'components/molecules/context-menu',
+        'components/organisms/command-palette',
         'components/molecules/breadcrumb',
         'components/molecules/pagination',
         'components/molecules/steps',

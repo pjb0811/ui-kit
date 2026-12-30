@@ -63,7 +63,7 @@ const CATEGORIES = [
   },
   {
     name: 'Navigation',
-    components: 'Menu, ContextMenu, Dropdown, FloatButton',
+    components: 'Menu, ContextMenu, Dropdown, CommandPalette, FloatButton',
   },
   {
     name: 'Layout',

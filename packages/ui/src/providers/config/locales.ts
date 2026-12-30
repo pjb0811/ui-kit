@@ -29,6 +29,11 @@ export const enUS: ResolvedLocale = {
     clear: 'Clear selection',
     empty: 'No options',
   },
+  CommandPalette: {
+    title: 'Command palette',
+    search: 'Search commands',
+    placeholder: 'Type to search commands...',
+  },
   DatePicker: { placeholder: 'Pick a date', time: 'Time' },
   InputNumber: { decrease: 'Decrease value', increase: 'Increase value' },
   Mentions: { loading: 'Loading suggestions…', empty: 'No suggestions' },
@@ -138,6 +143,11 @@ export const koKR: ResolvedLocale = {
     placeholder: '경로 선택',
     clear: '선택 지우기',
     empty: '옵션 없음',
+  },
+  CommandPalette: {
+    title: '명령 팔레트',
+    search: '명령 검색',
+    placeholder: '명령을 검색하세요...',
   },
   DatePicker: { placeholder: '날짜 선택', time: '시간', dateLocale: ko },
   InputNumber: { decrease: '값 줄이기', increase: '값 늘리기' },

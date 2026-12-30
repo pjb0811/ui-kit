@@ -15,6 +15,10 @@ export const AutocompleteClear = Primitive.Clear;
 export const AutocompleteList = Primitive.List;
 export const AutocompleteItem = Primitive.Item;
 export const AutocompleteEmpty = Primitive.Empty;
+export const AutocompleteGroup = Primitive.Group;
+export const AutocompleteGroupLabel = Primitive.GroupLabel;
+export const AutocompleteCollection = Primitive.Collection;
+export const useAutocompleteFilter = Primitive.useFilter;
 
 export function AutocompleteContent({
   container,

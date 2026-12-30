@@ -63,6 +63,7 @@ export default defineConfig({
     Splitter: 'src/components/molecules/splitter/index.ts',
     Tabs: 'src/components/molecules/tabs.tsx',
     Upload: 'src/components/molecules/upload.tsx',
+    CommandPalette: 'src/components/organisms/command-palette.tsx',
     Drawer: 'src/components/organisms/drawer.tsx',
     Image: 'src/components/organisms/image.tsx',
     List: 'src/components/organisms/list/index.ts',

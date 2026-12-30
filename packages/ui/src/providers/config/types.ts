@@ -109,6 +109,7 @@ export interface Locale {
   AutoComplete?: { empty?: string };
   Breadcrumb?: { label?: string; expand?: string };
   Cascader?: { placeholder?: string; clear?: string; empty?: string };
+  CommandPalette?: { title?: string; search?: string; placeholder?: string };
   DatePicker?: {
     placeholder?: string;
     time?: string;

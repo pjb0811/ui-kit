@@ -1,0 +1,138 @@
+---
+title: CommandPalette
+---
+
+import CommandPaletteDemo from '../../../src/demo/command-palette-demo';
+
+# CommandPalette
+
+A searchable dialog that finds a command and runs it. Use it when an application has more navigation or editor actions than fit in its menus. For text entry with suggestions, use [AutoComplete](../atoms/auto-complete.mdx).
+
+<CommandPaletteDemo />
+
+```tsx
+import { useEffect, useState } from 'react';
+
+import { Button, CommandPalette } from '@jbpark/ui-kit';
+
+function Commands() {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        (event.ctrlKey || event.metaKey) &&
+        event.key.toLowerCase() === 'k' &&
+        !event.isComposing
+      ) {
+        event.preventDefault();
+        setOpen(value => !value);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  return (
+    <CommandPalette
+      items={[
+        { key: 'new', label: 'New file', group: 'File', shortcut: 'Ctrl+N' },
+        { key: 'theme', label: 'Change theme', keywords: ['dark', 'light'] },
+      ]}
+      open={open}
+      onOpenChange={setOpen}
+      onSelect={key => runCommand(key)}
+      trigger={<Button>Open commands</Button>}
+    />
+  );
+}
+```
+
+The palette registers no keyboard shortcut. The application adds the listener and removes it, as above. `shortcut` on an item is a visible hint only: it is not searched, and pressing those keys does nothing by itself.
+
+## Running a command
+
+Enter or a click on an enabled command calls `onSelect(key, item)` once, and then requests `open=false` through `onOpenChange`. Typing, moving the highlight, confirming IME text and choosing a disabled command never call `onSelect`, and Enter never submits a form around the palette. The application runs the command and handles its errors.
+
+The first result is highlighted as the list changes. A disabled command can be highlighted, so that screen reader users can find it.
+
+## Search
+
+A command matches when its `label` or one of its `keywords` contains the search text, ignoring case and accents. `filterItem` replaces that rule. Commands are listed under their `group`, in the order the groups first appear, and a heading is hidden when none of its commands match.
+
+An uncontrolled query goes back to `defaultQuery` each time the palette opens, and reports that through `onQueryChange`. The closing palette keeps its text, so its results do not change while it fades out. A controlled `query` is never changed by opening or closing: clear it in `onOpenChange`, or keep it to continue the last search.
+
+### Large or remote lists
+
+The palette renders every result it is given. For thousands of entries, or results from a server, set `filterItem={false}` and pass only the rows to show. The palette then does not filter them again. Use `loading` while results are on the way and `notice` to say that the list is partial.
+
+```tsx
+const MAX_ROWS = 50;
+
+function FileFinder({ paths, isPartial, open, onOpenChange, onOpenFile }) {
+  const [query, setQuery] = useState('');
+  const matches = paths.filter(path => path.includes(query));
+
+  return (
+    <CommandPalette
+      title="Open file"
+      searchLabel="Search files"
+      placeholder="File name..."
+      items={matches
+        .slice(0, MAX_ROWS)
+        .map(path => ({ key: path, label: path }))}
+      filterItem={false}
+      onQueryChange={setQuery}
+      notice={isPartial && 'Some folders could not be read.'}
+      open={open}
+      onOpenChange={onOpenChange}
+      onSelect={onOpenFile}
+    />
+  );
+}
+```
+
+## Accessibility
+
+The dialog is named by `title` and the input by `searchLabel`. Base UI connects the input to the results, moves the highlight with the arrow keys while focus stays in the input, keeps focus inside the dialog, and returns it when the dialog closes. Escape, the close button and a press on the mask close the palette without running anything. Empty, loading and `notice` text is announced politely.
+
+## Props
+
+| Prop                     | Type                                                | Default                             |
+| ------------------------ | --------------------------------------------------- | ----------------------------------- |
+| `items`                  | `readonly Item[]`                                   | Required                            |
+| `onSelect`               | `(key: string, item: Item) => void`                 | —                                   |
+| `open` / `defaultOpen`   | `boolean`                                           | Uncontrolled `false`                |
+| `onOpenChange`           | `(open: boolean) => void`                           | —                                   |
+| `query` / `defaultQuery` | `string`                                            | Uncontrolled `''`                   |
+| `onQueryChange`          | `(query: string) => void`                           | —                                   |
+| `filterItem`             | `false \| ((query: string, item: Item) => boolean)` | Search over labels and keywords     |
+| `trigger`                | `ReactElement` (a `Button`)                         | —                                   |
+| `title`                  | `string`                                            | `Command palette`                   |
+| `searchLabel`            | `string`                                            | `Search commands`                   |
+| `placeholder`            | `string`                                            | `Type to search commands...`        |
+| `loading`                | `boolean`                                           | `false`                             |
+| `loadingText`            | `ReactNode`, shown while loading with no results    | `Loading`                           |
+| `emptyText`              | `ReactNode`                                         | `No results found.`                 |
+| `notice`                 | `ReactNode`, shown above the results                | —                                   |
+| `container`              | `HTMLElement`                                       | The nearest `Config`, then the body |
+| `className` / `style`    | Applied to the dialog                               | —                                   |
+| `classNames`             | String slots, listed below                          | —                                   |
+
+`classNames` has the slots `mask`, `header`, `input`, `close`, `notice`, `list`, `group`, `groupLabel`, `item`, `icon`, `shortcut` and `empty`. Default text comes from `Config`'s `locale`.
+
+### Item
+
+| Field      | Type                | Description                           |
+| ---------- | ------------------- | ------------------------------------- |
+| `key`      | `string`            | Unique among `items`                  |
+| `label`    | `string`            | Shown and searched                    |
+| `keywords` | `readonly string[]` | Searched, not shown                   |
+| `group`    | `string`            | Heading the command is listed under   |
+| `icon`     | `ReactNode`         | Decorative icon before the label      |
+| `shortcut` | `string`            | Hint after the label, display only    |
+| `disabled` | `boolean`           | Shown, but activating it does nothing |
+
+The package exports `CommandPalette`, `CommandPaletteProps` and `CommandPaletteItem`.

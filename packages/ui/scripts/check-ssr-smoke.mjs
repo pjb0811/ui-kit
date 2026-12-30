@@ -205,6 +205,14 @@ const fixtures = {
     defaultCheckedKeys: ['a'],
     checkable: true,
   },
+  CommandPalette: {
+    items: [
+      { key: 'new', label: 'New file', group: 'File', shortcut: 'Ctrl+N' },
+      { key: 'open', label: 'Open file', group: 'File', disabled: true },
+    ],
+    trigger: h(ui.Button, null, 'Open commands'),
+    defaultOpen: true,
+  },
   Tour: {
     steps: [
       {
