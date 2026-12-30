@@ -23,18 +23,19 @@ With a `name`, the color is submitted as the string `onChange` reports. A disabl
 
 ## Props
 
-| Prop           | Type                      | Default   |
-| -------------- | --------------------------- | --------- |
-| `value`        | `string`                    | -         |
-| `defaultValue` | `string`                    | `'#fff'`  |
-| `showText`     | `boolean`                   | -         |
-| `disabled`     | `boolean`                   | -         |
-| `onChange`     | `(color: string) => void`   | -         |
-| `name` / `form` | `string`                    | -         |
-| `open`         | `boolean`                   | -         |
-| `defaultOpen`  | `boolean`                   | -         |
-| `onOpenChange` | `(open: boolean) => void`   | -         |
-| `className`    | `string`                    | -         |
+| Prop            | Type                             | Default                              |
+| --------------- | -------------------------------- | ------------------------------------ |
+| `value`         | `string`                         | -                                    |
+| `defaultValue`  | `string`                         | `'#fff'`                             |
+| `showText`      | `boolean`                        | -                                    |
+| `disabled`      | `boolean`                        | -                                    |
+| `size`          | `'small' \| 'middle' \| 'large'` | `Config.componentSize` or `'middle'` |
+| `onChange`      | `(color: string) => void`        | -                                    |
+| `name` / `form` | `string`                         | -                                    |
+| `open`          | `boolean`                        | -                                    |
+| `defaultOpen`   | `boolean`                        | -                                    |
+| `onOpenChange`  | `(open: boolean) => void`        | -                                    |
+| `className`     | `string`                         | -                                    |
 
 `showText` renders the current hex value next to the swatch. Works both
 controlled (pass `value` + `onChange`) and uncontrolled (pass

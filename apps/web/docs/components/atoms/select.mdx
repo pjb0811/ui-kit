@@ -71,21 +71,22 @@ array of option IDs; clearing it returns `[]`.
 
 ## Props
 
-| Prop                | Type                                                                 | Default                       |
-| ------------------- | -------------------------------------------------------------------- | ----------------------------- |
-| `options`           | `(Option \| OptionGroup)[]`                                          | -                             |
-| `placeholder`       | `string`                                                             | -                             |
-| `onChange`          | `string` / `string \| null` / `string[]` callback, depending on mode | -                             |
-| `className`         | `string`                                                             | -                             |
-| `searchable`        | `boolean`                                                            | `false`                       |
-| `multiple`          | `true` (with `searchable`)                                           | `false`                       |
-| `label`             | `string` (searchable modes)                                          | -                             |
-| `searchPlaceholder` | `string` (searchable modes)                                          | `Search...`                   |
-| `emptyText`         | `React.ReactNode` (searchable modes)                                 | `No results found.`           |
-| `allowClear`        | `boolean` (searchable modes)                                         | `true`                        |
-| `classNames`        | `{ input?, content?, list?, item?, empty?, chips?, chip? }`          | -                             |
-| `chipDescription`   | `string` (multiple mode)                                             | Keyboard removal hint         |
-| `inputDescription`  | `(selectedCount: number) => string` (multiple mode)                  | Keyboard chip navigation hint |
+| Prop                | Type                                                                 | Default                              |
+| ------------------- | -------------------------------------------------------------------- | ------------------------------------ |
+| `options`           | `(Option \| OptionGroup)[]`                                          | -                                    |
+| `placeholder`       | `string`                                                             | -                                    |
+| `onChange`          | `string` / `string \| null` / `string[]` callback, depending on mode | -                                    |
+| `className`         | `string`                                                             | -                                    |
+| `size`              | `'small' \| 'middle' \| 'large'`                                     | `Config.componentSize` or `'middle'` |
+| `searchable`        | `boolean`                                                            | `false`                              |
+| `multiple`          | `true` (with `searchable`)                                           | `false`                              |
+| `label`             | `string` (searchable modes)                                          | -                                    |
+| `searchPlaceholder` | `string` (searchable modes)                                          | `Search...`                          |
+| `emptyText`         | `React.ReactNode` (searchable modes)                                 | `No results found.`                  |
+| `allowClear`        | `boolean` (searchable modes)                                         | `true`                               |
+| `classNames`        | `{ input?, content?, list?, item?, empty?, chips?, chip? }`          | -                                    |
+| `chipDescription`   | `string` (multiple mode)                                             | Keyboard removal hint                |
+| `inputDescription`  | `(selectedCount: number) => string` (multiple mode)                  | Keyboard chip navigation hint        |
 
 ```ts
 interface Option {

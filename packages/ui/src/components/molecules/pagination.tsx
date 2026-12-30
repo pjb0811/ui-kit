@@ -439,6 +439,7 @@ const Pagination = ({
           )}
         >
           <Select
+            size={resolvedSize}
             value={String(safePageSize)}
             options={sizeOptions.map(value => ({
               value: String(value),
@@ -464,6 +465,7 @@ const Pagination = ({
           noValidate
         >
           <Input
+            size={resolvedSize}
             type="text"
             inputMode="numeric"
             autoComplete="off"

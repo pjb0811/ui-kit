@@ -2,12 +2,20 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, within } from 'storybook/test';
 
 import {
+  AutoComplete,
   Button,
+  Cascader,
+  ColorPicker,
   Config,
   DatePicker,
   Empty,
+  Input,
   Pagination,
+  Segmented,
+  Select,
   Switch,
+  TimePicker,
+  TreeSelect,
   Upload,
   koKR,
 } from '@repo/ui';
@@ -225,5 +233,197 @@ export const PropOverridesLocale: Story = {
     await expect(
       canvas.getByRole('button', { name: '이전 페이지' }),
     ).toBeVisible();
+  },
+};
+
+type ControlSize = 'small' | 'middle' | 'large';
+
+const CONTROL_HEIGHTS: Record<ControlSize, number> = {
+  small: 24,
+  middle: 32,
+  large: 40,
+};
+
+const fruits = [
+  { value: 'apple', label: 'Apple' },
+  { value: 'pear', label: 'Pear' },
+];
+
+// Every single-line control, filled in so that clear buttons and chips render.
+const controls = (size?: ControlSize) => ({
+  Button: <Button size={size}>Button</Button>,
+  'Button (icon)': (
+    <Button size={size} icon={<span>+</span>} aria-label="Add" />
+  ),
+  Input: <Input size={size} aria-label="Input" defaultValue="Input" />,
+  'Input.Search': (
+    <Input.Search size={size} aria-label="Search" defaultValue="Search" />
+  ),
+  'Input.Number': (
+    <Input.Number size={size} aria-label="Number" defaultValue={1} />
+  ),
+  'Input.OTP': <Input.OTP size={size} length={2} aria-label="Code" />,
+  Select: (
+    <Select
+      size={size}
+      aria-label="Select"
+      options={fruits}
+      defaultValue="apple"
+    />
+  ),
+  'Select (searchable)': (
+    <Select
+      searchable
+      size={size}
+      label="Searchable"
+      options={fruits}
+      defaultValue="apple"
+    />
+  ),
+  'Select (multiple)': (
+    <Select
+      searchable
+      multiple
+      size={size}
+      label="Multiple"
+      options={fruits}
+      defaultValue={['apple']}
+      className="w-64"
+    />
+  ),
+  'Select (multiple, empty)': (
+    <Select searchable multiple size={size} label="Empty" options={fruits} />
+  ),
+  AutoComplete: (
+    <AutoComplete
+      size={size}
+      aria-label="AutoComplete"
+      options={fruits}
+      defaultValue="apple"
+    />
+  ),
+  TreeSelect: (
+    <TreeSelect
+      size={size}
+      aria-label="TreeSelect"
+      nodes={[{ key: 'apple', label: 'Apple' }]}
+      defaultValue="apple"
+    />
+  ),
+  Cascader: (
+    <Cascader
+      size={size}
+      aria-label="Cascader"
+      options={fruits}
+      defaultValue={['apple']}
+    />
+  ),
+  DatePicker: (
+    <DatePicker
+      size={size}
+      aria-label="Date"
+      defaultValue={new Date(2026, 0, 15)}
+    />
+  ),
+  TimePicker: <TimePicker size={size} aria-label="Time" defaultValue="09:30" />,
+  ColorPicker: (
+    <ColorPicker
+      size={size}
+      aria-label="Color"
+      defaultValue="#336699"
+      showText
+    />
+  ),
+  Segmented: (
+    <Segmented size={size} aria-label="Segmented" options={['Day', 'Week']} />
+  ),
+});
+
+const ControlRow = ({
+  size,
+  expected,
+}: {
+  size?: ControlSize;
+  expected: ControlSize;
+}) => (
+  <div className={cn('flex flex-wrap items-start gap-2')}>
+    {Object.entries(controls(size)).map(([name, control]) => (
+      <div
+        key={name}
+        data-control={name}
+        data-expected={expected}
+        className={cn('flex')}
+      >
+        {control}
+      </div>
+    ))}
+  </div>
+);
+
+const expectSharedHeights = async (canvasElement: HTMLElement) => {
+  const items = canvasElement.querySelectorAll<HTMLElement>('[data-control]');
+
+  await expect(items.length).toBeGreaterThan(0);
+
+  for (const item of items) {
+    const { control, expected } = item.dataset;
+
+    await expect(`${control}: ${item.getBoundingClientRect().height}px`).toBe(
+      `${control}: ${CONTROL_HEIGHTS[expected as ControlSize]}px`,
+    );
+  }
+};
+
+export const ComponentSize: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className={cn('flex flex-col gap-6')}>
+      <ControlRow expected="middle" />
+      {(['small', 'middle', 'large'] as const).map(size => (
+        <Config key={size} componentSize={size}>
+          <ControlRow expected={size} />
+        </Config>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expectSharedHeights(canvasElement);
+  },
+};
+
+export const SizeOverridesComponentSize: Story = {
+  parameters: { layout: 'padded' },
+  render: () => (
+    <Config componentSize="large">
+      <div className={cn('flex flex-col gap-6')}>
+        <ControlRow size="small" expected="small" />
+        <ControlRow size="middle" expected="middle" />
+      </div>
+    </Config>
+  ),
+  play: async ({ canvasElement }) => {
+    await expectSharedHeights(canvasElement);
+  },
+};
+
+export const NativeInputSize: Story = {
+  render: () => (
+    <Config componentSize="small">
+      <Input size={4} aria-label="Input" className="w-auto" />
+      <Input.Search size={4} aria-label="Search" />
+    </Config>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    // A number is the native attribute; the height still follows Config.
+    for (const name of ['Input', 'Search']) {
+      const input = canvas.getByLabelText<HTMLInputElement>(name, {
+        selector: 'input',
+      });
+
+      await expect(input).toHaveAttribute('size', '4');
+      await expect(input.getBoundingClientRect().height).toBe(24);
+    }
   },
 };

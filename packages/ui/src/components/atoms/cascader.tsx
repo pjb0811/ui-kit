@@ -5,9 +5,10 @@ import { type ComponentPropsWithRef, useId, useState } from 'react';
 import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { ChevronDown, X } from 'lucide-react';
 
-import { useConfig } from '@repo/ui/providers';
+import { type ComponentSize, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
+import { TRIGGER_TEXT } from '../../lib/control-size';
 import { useLocale } from '../../providers/config';
 import { Button } from './button';
 import { Popover } from './popover';
@@ -31,6 +32,11 @@ export interface Props extends Omit<
   defaultValue?: readonly string[];
   onChange?: (path: string[]) => void;
   disabled?: boolean;
+  /**
+   * Control size, falling back to the nearest `Config`'s `componentSize`, then
+   * `middle`.
+   */
+  size?: ComponentSize;
   allowClear?: boolean;
   placeholder?: string;
   backLabel?: string;
@@ -79,6 +85,7 @@ const Cascader = ({
   defaultValue = [],
   onChange,
   disabled = false,
+  size,
   allowClear = true,
   placeholder: placeholderProp,
   backLabel: backLabelProp,
@@ -123,7 +130,8 @@ const Cascader = ({
   const activePath = activeNodes.map(node => node.value);
   const currentOptions = activeNodes.at(-1)?.children ?? options;
   const level = activePath.length + 1;
-  const { direction } = useConfig();
+  const { componentSize, direction } = useConfig();
+  const resolvedSize = size ?? componentSize ?? 'middle';
   const resolvedDirection = dir === 'ltr' || dir === 'rtl' ? dir : direction;
   const statusId = useId();
 
@@ -254,6 +262,7 @@ const Cascader = ({
           }
         >
           <Button
+            size={resolvedSize}
             disabled={disabled}
             aria-label={ariaLabel}
             aria-labelledby={ariaLabelledBy}
@@ -262,6 +271,7 @@ const Cascader = ({
               .join(' ')}
             className={cn(
               'min-w-0 flex-1 justify-between',
+              TRIGGER_TEXT[resolvedSize],
               classNames?.trigger, //
             )}
           >

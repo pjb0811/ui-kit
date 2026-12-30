@@ -8,15 +8,10 @@ import { Minus, Plus } from 'lucide-react';
 import { type ComponentSize, useConfig } from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
+import { CONTROL_HEIGHT } from '../../../lib/control-size';
 import { useLocale } from '../../../providers/config';
 import { Button } from '../button';
 import { Input } from './input';
-
-const sizes: Record<ComponentSize, string> = {
-  small: 'h-8',
-  middle: 'h-9',
-  large: 'h-10',
-};
 
 export interface Props extends Omit<
   React.ComponentProps<typeof NumberField.Root>,
@@ -82,7 +77,7 @@ const Number = ({
           `flex w-full items-stretch overflow-hidden rounded-md border
           border-input shadow-xs focus-within:border-ring
           focus-within:ring-[3px] focus-within:ring-ring/50`,
-          sizes[resolvedSize],
+          CONTROL_HEIGHT[resolvedSize],
           classNames?.group,
           //
         )}
@@ -102,7 +97,7 @@ const Number = ({
           }
         />
         <NumberField.Input
-          render={<Input />}
+          render={<Input size={resolvedSize} />}
           placeholder={placeholder}
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}

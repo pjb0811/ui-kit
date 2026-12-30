@@ -11,10 +11,15 @@ import {
 import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { ChevronDown, X } from 'lucide-react';
 
-import { DEFAULT_LOCALE, useConfig } from '@repo/ui/providers';
+import {
+  type ComponentSize,
+  DEFAULT_LOCALE,
+  useConfig,
+} from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { popover } from '../../core';
+import { TRIGGER_TEXT } from '../../lib/control-size';
 import { useLocale } from '../../providers/config';
 import { Button } from '../atoms/button';
 import { type Node, Tree, type Props as TreeProps } from './tree';
@@ -35,6 +40,11 @@ export interface Props extends Omit<
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /**
+   * Control size, falling back to the nearest `Config`'s `componentSize`, then
+   * `middle`.
+   */
+  size?: ComponentSize;
   allowClear?: boolean;
   clearLabel?: string;
   placeholder?: string;
@@ -72,6 +82,7 @@ const TreeSelect = ({
   name,
   form,
   disabled = false,
+  size,
   className,
   classNames,
   dir,
@@ -83,7 +94,8 @@ const TreeSelect = ({
   const placeholder = placeholderProp ?? localeText.TreeSelect.placeholder;
   const popupLabel = popupLabelProp ?? localeText.TreeSelect.popup;
   const emptyText = emptyTextProp ?? localeText.TreeSelect.empty;
-  const { direction, locale } = useConfig();
+  const { componentSize, direction, locale } = useConfig();
+  const resolvedSize = size ?? componentSize ?? 'middle';
   const resolvedDirection = dir === 'ltr' || dir === 'rtl' ? dir : direction;
   const [internalValue, setInternalValue] = useState(defaultValue);
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
@@ -158,9 +170,10 @@ const TreeSelect = ({
             {...props}
             ref={trigger}
             disabled={disabled}
-            render={<Button variant="outlined" />}
+            render={<Button variant="outlined" size={resolvedSize} />}
             className={cn(
-              'h-9 min-w-0 flex-1 justify-between text-start',
+              'min-w-0 flex-1 justify-between text-start',
+              TRIGGER_TEXT[resolvedSize],
               classNames?.trigger, //
             )}
             onKeyDown={event => {
@@ -233,7 +246,8 @@ const TreeSelect = ({
         {allowClear && selected !== null && (
           <Button
             variant="text"
-            size="small"
+            size={resolvedSize}
+            icon={<X aria-hidden="true" />}
             disabled={disabled}
             aria-label={clearLabel ?? locale.clear ?? DEFAULT_LOCALE.clear}
             onClick={() => {
@@ -241,12 +255,10 @@ const TreeSelect = ({
               trigger.current?.focus();
             }}
             className={cn(
-              'size-8 shrink-0 p-0',
+              'shrink-0',
               classNames?.clear, //
             )}
-          >
-            <X aria-hidden="true" className="size-4" />
-          </Button>
+          />
         )}
       </div>
     </DirectionProvider>

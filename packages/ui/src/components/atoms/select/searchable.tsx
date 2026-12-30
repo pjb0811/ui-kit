@@ -4,10 +4,15 @@ import { type ReactNode } from 'react';
 
 import { ChevronDownIcon, XIcon } from 'lucide-react';
 
-import { DEFAULT_LOCALE, useConfig } from '@repo/ui/providers';
+import {
+  type ComponentSize,
+  DEFAULT_LOCALE,
+  useConfig,
+} from '@repo/ui/providers';
 import { cn } from '@repo/ui/utils';
 
 import { combobox, select } from '../../../core';
+import { CONTROL_HEIGHT, TRIGGER_TEXT } from '../../../lib/control-size';
 import { useLocale } from '../../../providers/config';
 import { Button } from '../button';
 import { Input } from '../input';
@@ -46,6 +51,11 @@ export interface Props
     AriaProps {
   searchable: true;
   multiple?: false;
+  /**
+   * Control size, falling back to the nearest `Config`'s `componentSize`, then
+   * `middle`.
+   */
+  size?: ComponentSize;
   /** Accessible name for the trigger and search popup. */
   label: string;
   options: (Option | OptionGroup)[];
@@ -65,6 +75,7 @@ const SearchableSelect = ({
   searchPlaceholder: searchPlaceholderProp,
   emptyText: emptyTextProp,
   allowClear = true,
+  size,
   className,
   classNames,
   onChange,
@@ -81,19 +92,26 @@ const SearchableSelect = ({
   const searchPlaceholder =
     searchPlaceholderProp ?? localeText.searchPlaceholder;
   const emptyText = emptyTextProp ?? localeText.noResults;
-  const { locale } = useConfig();
+  const { componentSize, locale } = useConfig();
+  const resolvedSize = size ?? componentSize ?? 'middle';
   const items = useSelectItems(options);
 
   return (
     <Core items={items} onValueChange={value => onChange?.(value)} {...props}>
       <ComboboxTrigger
         data-slot="select-trigger"
-        data-size="default"
+        data-size={resolvedSize}
         aria-label={label}
         aria-labelledby={ariaLabelledBy}
         aria-describedby={ariaDescribedBy}
         aria-invalid={ariaInvalid}
-        className={cn(select.selectTriggerStyles, 'w-full max-w-48', className)}
+        className={cn(
+          select.selectTriggerStyles,
+          CONTROL_HEIGHT[resolvedSize],
+          TRIGGER_TEXT[resolvedSize],
+          'w-full max-w-48',
+          className, //
+        )}
       >
         <span
           data-slot="select-value"
@@ -111,6 +129,7 @@ const SearchableSelect = ({
             <ComboboxInput
               render={
                 <Input
+                  size={resolvedSize}
                   aria-label={`${label} search`}
                   placeholder={searchPlaceholder}
                   className={cn(allowClear && 'pe-8', classNames?.input)}

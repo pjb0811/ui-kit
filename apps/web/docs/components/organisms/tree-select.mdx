@@ -55,22 +55,23 @@ Data is eager and uses Tree's traversal and navigation. Multiple/checkable selec
 
 ## Props
 
-| Prop                                   | Type                                                          | Default             |
-| -------------------------------------- | ------------------------------------------------------------- | ------------------- |
-| `nodes`                                | `readonly TreeSelectNode[]`                                   | required            |
-| `value` / `defaultValue`               | `string \| null`                                              | `null`              |
-| `onChange`                             | `(key: string \| null, node: TreeSelectNode \| null) => void` | —                   |
-| `expandedKeys` / `defaultExpandedKeys` | `readonly string[]`                                           | `[]`                |
-| `onExpand`                             | `(keys: string[]) => void`                                    | —                   |
-| `open` / `defaultOpen`                 | `boolean`                                                     | `false`             |
-| `onOpenChange`                         | `(open: boolean) => void`                                     | —                   |
-| `disabled`                             | `boolean`                                                     | `false`             |
-| `allowClear`                           | `boolean`                                                     | `true`              |
-| `clearLabel`                           | `string`                                                      | Config clear locale |
-| `placeholder` / `popupLabel`           | `string`                                                      | `Choose a node`     |
-| `emptyText`                            | `ReactNode`                                                   | `No nodes`          |
-| `name` / `form`                        | `string`                                                      | —                   |
-| `container`                            | `HTMLElement`                                                 | Config container    |
-| `classNames`                           | `trigger`, `value`, `clear`, `popup`, `tree`, `nodes`         | —                   |
+| Prop                                   | Type                                                          | Default                              |
+| -------------------------------------- | ------------------------------------------------------------- | ------------------------------------ |
+| `nodes`                                | `readonly TreeSelectNode[]`                                   | required                             |
+| `value` / `defaultValue`               | `string \| null`                                              | `null`                               |
+| `onChange`                             | `(key: string \| null, node: TreeSelectNode \| null) => void` | —                                    |
+| `expandedKeys` / `defaultExpandedKeys` | `readonly string[]`                                           | `[]`                                 |
+| `onExpand`                             | `(keys: string[]) => void`                                    | —                                    |
+| `open` / `defaultOpen`                 | `boolean`                                                     | `false`                              |
+| `onOpenChange`                         | `(open: boolean) => void`                                     | —                                    |
+| `disabled`                             | `boolean`                                                     | `false`                              |
+| `size`                                 | `'small' \| 'middle' \| 'large'`                              | `Config.componentSize` or `'middle'` |
+| `allowClear`                           | `boolean`                                                     | `true`                               |
+| `clearLabel`                           | `string`                                                      | Config clear locale                  |
+| `placeholder` / `popupLabel`           | `string`                                                      | `Choose a node`                      |
+| `emptyText`                            | `ReactNode`                                                   | `No nodes`                           |
+| `name` / `form`                        | `string`                                                      | —                                    |
+| `container`                            | `HTMLElement`                                                 | Config container                     |
+| `classNames`                           | `trigger`, `value`, `clear`, `popup`, `tree`, `nodes`         | —                                    |
 
 `classNames.nodes` forwards Tree's item/row/group/label/icon/toggle styling slots. Disabled state suppresses opening, selection, and clearing. Labels truncate in the trigger and wrap in the popup.

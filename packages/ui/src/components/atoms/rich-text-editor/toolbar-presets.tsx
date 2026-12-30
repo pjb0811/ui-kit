@@ -85,6 +85,7 @@ const LinkControl = ({ editor, text }: { editor: Editor; text: Text }) => {
       content={
         <div className="flex items-center gap-2">
           <Input
+            size="small"
             value={href}
             placeholder="https://"
             className="w-48"
@@ -141,7 +142,8 @@ export const TOOLBAR_PRESET_RENDERERS: Record<
     return (
       <Select
         key="heading"
-        className="h-6 w-28"
+        size="small"
+        className="w-28"
         placeholder={text.style}
         options={headingOptions(text)}
         value={activeLevel ? String(activeLevel) : 'paragraph'}
@@ -254,7 +256,8 @@ export const TOOLBAR_PRESET_RENDERERS: Record<
   fontSize: (editor, text) => (
     <Select
       key="fontSize"
-      className="h-6 w-20"
+      size="small"
+      className="w-20"
       placeholder={text.fontSize}
       options={FONT_SIZE_OPTIONS}
       value={editor.getAttributes('textStyle').fontSize ?? undefined}
@@ -265,6 +268,7 @@ export const TOOLBAR_PRESET_RENDERERS: Record<
   color: editor => (
     <ColorPicker
       key="color"
+      size="small"
       value={editor.getAttributes('textStyle').color || '#000000'}
       // No `.focus()`: react-colorful fires `onChange` continuously while
       // dragging, and refocusing the editor on every tick moves DOM focus
