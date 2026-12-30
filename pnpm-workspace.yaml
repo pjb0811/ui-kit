@@ -22,3 +22,11 @@ allowBuilds:
 # Allow sibling @jbpark packages to be used on the day they are published.
 minimumReleaseAgeExclude:
   - '@jbpark/*'
+
+# Docusaurus 3.10 still declares ranges without the security fixes. Drop each
+# line once the parent package's own range reaches the fixed version (#668).
+overrides:
+  '@docusaurus/core>tinypool': ^2.1.2
+  copy-webpack-plugin>serialize-javascript: ^7.0.5
+  css-minimizer-webpack-plugin>serialize-javascript: ^7.0.5
+  sockjs>websocket-driver: ^0.8.3
