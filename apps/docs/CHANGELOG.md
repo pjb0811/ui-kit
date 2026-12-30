@@ -1,5 +1,14 @@
 # docs
 
+## 0.5.34
+
+### Patch Changes
+
+- Updated dependencies [ef5409b]
+- Updated dependencies [7afa021]
+- Updated dependencies [5838070]
+  - @repo/ui@11.3.0
+
 ## 0.5.33
 
 ### Patch Changes
