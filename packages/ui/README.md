@@ -55,7 +55,7 @@ Basic UI building blocks
 | **Input**          | A text input, with search, number, OTP and multiline variants | `Search`, `Number`, `OTP`, `TextArea` |
 | **Mentions**       | A text area that completes `@`-prefixed tokens                | -                                     |
 | **Popover**        | A floating panel anchored to a trigger element                | -                                     |
-| **Progress**       | A bar that fills to a percentage, horizontal or vertical      | -                                     |
+| **Progress**       | A bar for a percentage or for unknown progress                | -                                     |
 | **Radio**          | A single radio, or a group for mutually-exclusive options     | `Group`                               |
 | **Rate**           | A star rating input                                           | -                                     |
 | **RichTextEditor** | A TipTap-based editor over an HTML string                     | -                                     |
@@ -99,7 +99,7 @@ Composite components combining multiple atoms
 | **Tabs**         | Switches between panels of related content                 | -              |
 | **Timeline**     | Ordered events with timestamps                             | -              |
 | **Transfer**     | Moves items between two lists                              | -              |
-| **Upload**       | A click-or-drag dropzone with a removable file list        | -              |
+| **Upload**       | A dropzone with a file list that shows upload progress     | -              |
 
 ## Organisms
 
@@ -239,10 +239,10 @@ A `locale` can also be partial. Shared words sit at the top level, and component
 
 A component's own prop (`nextLabel`, `labels`, `placeholder`, ...) still wins over the locale. Strings with `{name}` placeholders, such as `Tour.progress` (`'Step {current} of {total}'`) or `Upload.remove` (`'Remove {name}'`), are filled in by the component.
 
-| Keys                                                                                                                                                                                                                                                     | Used by                      |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| `close`, `clear`, `back`, `ok`, `cancel`, `loading`, `retry`, `loadFailed`, `expand`, `collapse`, `backToTop`, `preview`, `search`, `searchPlaceholder`, `noData`, `noResults`                                                                           | Shared by several components |
-| `Anchor`, `AutoComplete`, `Breadcrumb`, `Cascader`, `CommandPalette`, `DatePicker`, `InputNumber`, `Mentions`, `Pagination`, `Popconfirm`, `RichTextEditor`, `Select`, `Steps`, `Tabs`, `TimePicker`, `Tour`, `Transfer`, `Tree`, `TreeSelect`, `Upload` | That component               |
+| Keys                                                                                                                                                                                                                                                                 | Used by                      |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `close`, `clear`, `back`, `ok`, `cancel`, `loading`, `retry`, `loadFailed`, `expand`, `collapse`, `backToTop`, `preview`, `search`, `searchPlaceholder`, `noData`, `noResults`                                                                                       | Shared by several components |
+| `Anchor`, `AutoComplete`, `Breadcrumb`, `Cascader`, `CommandPalette`, `DatePicker`, `InputNumber`, `Mentions`, `Pagination`, `Popconfirm`, `Progress`, `RichTextEditor`, `Select`, `Steps`, `Tabs`, `TimePicker`, `Tour`, `Transfer`, `Tree`, `TreeSelect`, `Upload` | That component               |
 
 The `Locale` type lists every key, and `enUS` holds the default text.
 

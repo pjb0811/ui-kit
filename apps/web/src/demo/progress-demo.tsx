@@ -20,6 +20,7 @@ export default function ProgressDemo() {
           </Typography.Text>
         </Space>
       ))}
+      <Progress value={null} aria-label="Unknown progress" />
       <Space align="end" size="middle">
         {VALUES.map(value => (
           <div key={value} className="h-32">

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { expect, within } from 'storybook/test';
 
 import { Progress } from '@repo/ui';
 
@@ -32,5 +33,30 @@ export const Vertical: Story = {
   args: {
     value: 50,
     orientation: 'vertical',
+  },
+};
+
+export const Indeterminate: Story = {
+  args: {
+    value: null,
+    'aria-label': 'Loading',
+  },
+  play: async ({ canvasElement }) => {
+    const bar = within(canvasElement).getByRole('progressbar');
+
+    await expect(bar).not.toHaveAttribute('aria-valuenow');
+    await expect(bar).toHaveAttribute('aria-valuetext', 'In progress');
+    await expect(
+      getComputedStyle(bar.querySelector('[data-slot="progress-indicator"]')!)
+        .animationName,
+    ).toBe('progress-inline');
+  },
+};
+
+export const IndeterminateVertical: Story = {
+  args: {
+    value: null,
+    orientation: 'vertical',
+    'aria-label': 'Loading',
   },
 };

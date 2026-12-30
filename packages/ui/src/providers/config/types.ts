@@ -147,6 +147,10 @@ export interface Locale {
     go?: string;
   };
   Popconfirm?: { confirm?: string; error?: string };
+  Progress?: {
+    /** Read in place of a percentage while the value is `null`. */
+    indeterminate?: string;
+  };
   Rate?: {
     label?: string;
     /** A star's label. `{score}` and `{total}` are star counts. */
@@ -213,6 +217,18 @@ export interface Locale {
     hintMultiple?: string;
     /** `{name}` is the file name. */
     remove?: string;
+    /** `{name}` is the file name. */
+    retry?: string;
+    /** Progress bar label and announcement. `{name}` is the file name. */
+    uploading?: string;
+    /** Label of the icon on an uploaded file. */
+    done?: string;
+    /** Announcement. `{name}` is the file name. */
+    doneAnnouncement?: string;
+    /** Shown on a failed file that has no `error` of its own. */
+    error?: string;
+    /** Announcement. `{name}` is the file name, `{error}` the message. */
+    errorAnnouncement?: string;
   };
 }
 
