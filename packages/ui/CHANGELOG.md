@@ -1,5 +1,25 @@
 # @repo/ui
 
+## 11.3.0
+
+### Minor Changes
+
+- ef5409b: Add `CommandPalette`, a searchable dialog that finds and runs commands. Pass `items` with a `key`, a `label` and optional `keywords`, `group`, `icon`, `shortcut` and `disabled`, and run the command in `onSelect(key, item)`. The open state and the search query can be controlled or uncontrolled.
+
+  `filterItem={false}` shows the items as given, for a caller that filters and limits a large list itself. `loading`, `emptyText` and `notice` cover pending, empty and partial results. The palette registers no keyboard shortcut of its own.
+
+  `Config`'s `locale` has a new `CommandPalette` group for the default dialog title, search label and placeholder.
+
+- 7afa021: `Form.Field` now works with every form control below, placed directly inside it: Input.Number, Input.OTP, AutoComplete, Mentions, Select with `searchable` or `multiple`, TreeSelect, Cascader, DatePicker, TimePicker, ColorPicker, Checkbox.Group, Radio.Group, Switch, Segmented, Slider and Rate. Input.Search works through `Form.Control`. The Field's label, description, error, `invalid`, `disabled` and `name` reach the control, and a failed submission focuses the first invalid one.
+
+  **`required` on a `Form.Field` now applies to every supported control.** Before, a Select or Checkbox inside a required Field showed the marker but still submitted while empty, unless it had its own `required`. Set `required={false}` on the control to keep that.
+
+  Checkbox, Checkbox.Group, Radio.Group, Switch, Rate, DatePicker, Cascader and TreeSelect accept `required`, and the types of Switch and Slider now include `name`.
+
+- 5838070: Single-line form controls now share one height scale with Button: 24px for `small`, 32px for `middle` and 40px for `large`. **This changes how existing apps look.** At the default size, Input, Input.Search, Input.Number, Input.OTP, Select, TreeSelect, AutoComplete and TimePicker shrink from 36px to 32px, Segmented shrinks from 40px to 32px, and ColorPicker grows from 30px to 32px. DatePicker, Cascader and TreeSelect use the same 14px text as Select. Button does not change.
+
+  Input, Input.Search, Select, TreeSelect, AutoComplete, DatePicker, Cascader and ColorPicker accept `size` and follow `Config`'s `componentSize`, which they ignored or could not override before. A number passed as `size` to Input or Input.Search is still the native attribute. To keep the old height in one place, pass a class such as `className="h-9"`.
+
 ## 11.2.0
 
 ### Minor Changes

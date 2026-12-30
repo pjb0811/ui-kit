@@ -1,5 +1,14 @@
 # web
 
+## 1.5.20
+
+### Patch Changes
+
+- Updated dependencies [ef5409b]
+- Updated dependencies [7afa021]
+- Updated dependencies [5838070]
+  - @repo/ui@11.3.0
+
 ## 1.5.19
 
 ### Patch Changes
