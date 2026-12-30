@@ -1,5 +1,10 @@
 export { Calendar } from './calendar';
 export type { Props as CalendarProps } from './calendar';
+export { CommandPalette } from './command-palette';
+export type {
+  Props as CommandPaletteProps,
+  Item as CommandPaletteItem,
+} from './command-palette';
 export { Drawer } from './drawer';
 export type { Props as DrawerProps } from './drawer';
 export { Image } from './image';

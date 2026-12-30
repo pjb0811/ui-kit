@@ -256,6 +256,11 @@
       "import": "./dist/Upload.mjs",
       "default": "./dist/Upload.mjs"
     },
+    "./CommandPalette": {
+      "types": "./dist/CommandPalette.d.mts",
+      "import": "./dist/CommandPalette.mjs",
+      "default": "./dist/CommandPalette.mjs"
+    },
     "./Drawer": {
       "types": "./dist/Drawer.d.mts",
       "import": "./dist/Drawer.mjs",

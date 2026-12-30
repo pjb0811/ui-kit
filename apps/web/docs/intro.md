@@ -40,10 +40,10 @@ A `locale` can also be partial. Shared words sit at the top level, and component
 
 A component's own prop (`nextLabel`, `labels`, `placeholder`, ...) still wins over the locale. Strings with `{name}` placeholders, such as `Tour.progress` (`'Step {current} of {total}'`) or `Upload.remove` (`'Remove {name}'`), are filled in by the component.
 
-| Keys                                                                                                                                                                                                                                   | Used by                      |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| `close`, `clear`, `back`, `ok`, `cancel`, `loading`, `retry`, `loadFailed`, `expand`, `collapse`, `backToTop`, `preview`, `search`, `searchPlaceholder`, `noData`, `noResults`                                                         | Shared by several components |
-| `Anchor`, `AutoComplete`, `Breadcrumb`, `Cascader`, `DatePicker`, `InputNumber`, `Mentions`, `Pagination`, `Popconfirm`, `RichTextEditor`, `Select`, `Steps`, `Tabs`, `TimePicker`, `Tour`, `Transfer`, `Tree`, `TreeSelect`, `Upload` | That component               |
+| Keys                                                                                                                                                                                                                                                     | Used by                      |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `close`, `clear`, `back`, `ok`, `cancel`, `loading`, `retry`, `loadFailed`, `expand`, `collapse`, `backToTop`, `preview`, `search`, `searchPlaceholder`, `noData`, `noResults`                                                                           | Shared by several components |
+| `Anchor`, `AutoComplete`, `Breadcrumb`, `Cascader`, `CommandPalette`, `DatePicker`, `InputNumber`, `Mentions`, `Pagination`, `Popconfirm`, `RichTextEditor`, `Select`, `Steps`, `Tabs`, `TimePicker`, `Tour`, `Transfer`, `Tree`, `TreeSelect`, `Upload` | That component               |
 
 The `Locale` type lists every key, and `enUS` holds the default text.
 
