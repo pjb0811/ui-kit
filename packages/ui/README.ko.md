@@ -49,7 +49,7 @@ src/
 | **Checkbox**       | 단일 체크박스 또는 값 하나를 공유하는 그룹         | `Group`                               |
 | **CodeEditor**     | CodeMirror 6 편집기 (개별 경로 전용, 아래 참고)    | -                                     |
 | **ColorPicker**    | 팝오버에서 hex 색상을 고르는 스와치                | -                                     |
-| **DatePicker**     | 단일 날짜를 고르는 캘린더 팝오버 버튼              | -                                     |
+| **DatePicker**     | 날짜나 기간을 고르는 캘린더 팝오버 버튼            | `Range`                               |
 | **Divider**        | 가로·세로 구분선, 라벨 선택 가능                   | -                                     |
 | **FloatButton**    | 뷰포트 모서리에 고정된 원형 버튼                   | `BackTop`                             |
 | **Input**          | 텍스트 입력과 검색·숫자·OTP·여러 줄 변형           | `Search`, `Number`, `OTP`, `TextArea` |

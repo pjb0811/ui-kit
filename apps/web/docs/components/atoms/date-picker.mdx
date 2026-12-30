@@ -8,7 +8,8 @@ import DatePickerDemo from '../../../src/demo/date-picker-demo';
 # Date Picker
 
 A button that opens a calendar popover for picking a single date. Set `showTime`
-to choose a local date and time together.
+to choose a local date and time together, limit the dates that can be chosen, or
+use `DatePicker.Range` to pick a start and an end date.
 
 ```tsx
 import { DatePicker } from '@jbpark/ui-kit';
@@ -23,24 +24,68 @@ import { DatePicker } from '@jbpark/ui-kit';
 
 <DatePickerDemo />
 
+## Limits
+
+`minDate` and `maxDate` are the first and the last day that can be chosen, and `disabledDate` returns `true` for each further day to rule out. They work as on [Calendar](../organisms/calendar.mdx) and compare local calendar days, whatever time the `Date` values carry.
+
+```tsx
+const isWeekend = (date: Date) => date.getDay() === 0 || date.getDay() === 6;
+
+<DatePicker minDate={new Date()} disabledDate={isWeekend} />;
+```
+
+- The popup opens on the month of the value, or of today without one. If that month has no day to choose, it opens on the nearest month that has one, up to a year away. The arrows still reach every month.
+- A `value` outside the limits is shown and submitted as given. The limits only decide what the user can choose, so validate the value as well if it can come from elsewhere.
+- With `showTime` the limits apply to the day and not to the time. With `minDate={new Date()}`, an earlier time today can be chosen. **OK** is disabled while the day in the popup is outside the limits.
+
+## Range
+
+`DatePicker.Range` picks two dates. Its value is `{ start, end }`, both included, at local midnight for a range the user picked.
+
+```tsx
+<DatePicker.Range
+  minDate={new Date()}
+  onChange={({ start, end }) => console.log(start, end)}
+/>
+```
+
+- The first day chosen starts a range, and the second one completes it, closes the popup and calls `onChange`. Nothing is reported for the first day alone. Escape or a click outside discards it and keeps the previous range.
+- The second day can be before the first. The earlier one becomes `start`. Choosing the same day twice makes a one-day range.
+- A range never contains a day ruled out by `disabledDate`. If one lies between the two days, the second day starts a new range instead.
+- Pass `value={null}` for a controlled range that is empty. The popup has no way to clear a range, so offer a button for it where the range is optional.
+- `showTime` is not supported.
+
 ## Forms
 
-With a `name`, the value is submitted in local time as `YYYY-MM-DD`, or as `YYYY-MM-DDTHH:mm` with `showTime`. An empty or disabled DatePicker is left out. `form` names a form the control is not inside.
+With a `name`, the value is submitted in local time as `YYYY-MM-DD`, or as `YYYY-MM-DDTHH:mm` with `showTime`. An empty or disabled DatePicker is left out. `form` names a form the control is not inside. `DatePicker.Range` submits two `YYYY-MM-DD` entries under its `name`, the start and then the end. Read them with `formData.getAll(name)`.
 
 ## Props
 
-| Prop            | Type                                 | Default                              |
-| --------------- | ------------------------------------ | ------------------------------------ |
-| `value`         | `Date`                               | -                                    |
-| `defaultValue`  | `Date`                               | -                                    |
-| `placeholder`   | `string`                             | `'Pick a date'`                      |
-| `disabled`      | `boolean`                            | -                                    |
-| `required`      | `boolean` (inside a `Form.Field`)    | -                                    |
-| `size`          | `'small' \| 'middle' \| 'large'`     | `Config.componentSize` or `'middle'` |
-| `showTime`      | `boolean \| { minuteStep?: number }` | `false`                              |
-| `onChange`      | `(date: Date \| undefined) => void`  | -                                    |
-| `name` / `form` | `string`                             | -                                    |
-| `className`     | `string`                             | -                                    |
+| Prop                  | Type                                 | Default                              |
+| --------------------- | ------------------------------------ | ------------------------------------ |
+| `value`               | `Date`                               | -                                    |
+| `defaultValue`        | `Date`                               | -                                    |
+| `placeholder`         | `string`                             | `'Pick a date'`                      |
+| `disabled`            | `boolean`                            | -                                    |
+| `required`            | `boolean` (inside a `Form.Field`)    | -                                    |
+| `size`                | `'small' \| 'middle' \| 'large'`     | `Config.componentSize` or `'middle'` |
+| `minDate` / `maxDate` | `Date`                               | -                                    |
+| `disabledDate`        | `(date: Date) => boolean`            | -                                    |
+| `showTime`            | `boolean \| { minuteStep?: number }` | `false`                              |
+| `onChange`            | `(date: Date \| undefined) => void`  | -                                    |
+| `name` / `form`       | `string`                             | -                                    |
+| `className`           | `string`                             | -                                    |
+
+`DatePicker.Range` has the same props except `showTime`, and these differ:
+
+| Prop           | Type                         | Default               |
+| -------------- | ---------------------------- | --------------------- |
+| `value`        | `DateRange \| null`          | -                     |
+| `defaultValue` | `DateRange`                  | -                     |
+| `placeholder`  | `string`                     | `'Pick a date range'` |
+| `onChange`     | `(range: DateRange) => void` | -                     |
+
+`DateRange` is `{ start: Date; end: Date }`. The package exports it with `DatePickerProps` and `DatePickerRangeProps`. All text, including what screen readers hear for the start, the end and the days between, comes from the `DatePicker` group of `Config`'s `locale`. Its `dateLocale` also sets the calendar's month and weekday names and the first day of the week.
 
 Works both controlled (pass `value` + `onChange`) and uncontrolled (pass
 `defaultValue`, or neither).

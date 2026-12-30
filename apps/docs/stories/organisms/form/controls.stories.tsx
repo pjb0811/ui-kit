@@ -363,6 +363,22 @@ export const DatePickerControl: Story = fieldStory({
   entries: [middleOfMonth],
 });
 
+export const DateRangeControl: Story = fieldStory({
+  empty: <DatePicker.Range />,
+  filled: (
+    <DatePicker.Range
+      defaultValue={{ start: new Date(2026, 0, 5), end: new Date(2026, 0, 9) }}
+    />
+  ),
+  role: 'button',
+  fill: async (control, body) => {
+    await userEvent.click(control);
+    await userEvent.click(await body.findByRole('button', { name: / 15th,/ }));
+    await userEvent.click(await body.findByRole('button', { name: / 15th,/ }));
+  },
+  entries: [middleOfMonth, middleOfMonth],
+});
+
 /** The time field in the popup belongs to the picker, not to the Field. */
 export const DatePickerWithTime: Story = fieldStory({
   empty: <DatePicker showTime />,
@@ -631,6 +647,7 @@ export const AllControls: Story = {
       ],
       ['Cascader', <Cascader key="cascader" options={regions} />],
       ['DatePicker', <DatePicker key="date" />],
+      ['DatePicker.Range', <DatePicker.Range key="range" />],
       ['TimePicker', <TimePicker key="time" />],
       ['Radio.Group', <Radio.Group key="radio" options={fruits} />],
       ['Checkbox', <Checkbox key="checkbox" />],

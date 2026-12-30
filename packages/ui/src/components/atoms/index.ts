@@ -16,7 +16,11 @@ export type { Props as CheckboxProps } from './checkbox';
 export { ColorPicker } from './color-picker';
 export type { Props as ColorPickerProps } from './color-picker';
 export { DatePicker } from './date-picker';
-export type { Props as DatePickerProps } from './date-picker';
+export type {
+  Props as DatePickerProps,
+  RangeProps as DatePickerRangeProps,
+  DateRange,
+} from './date-picker';
 export { FloatButton } from './float-button';
 export type { Props as FloatButtonProps } from './float-button';
 export { Input } from './input';
