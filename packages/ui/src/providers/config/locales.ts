@@ -67,6 +67,7 @@ export const enUS: ResolvedLocale = {
     confirm: 'Confirm',
     error: 'Unable to complete the action. Please try again.',
   },
+  Progress: { indeterminate: 'In progress' },
   Rate: {
     label: 'Rating',
     item: '{score} of {total} stars',
@@ -129,6 +130,12 @@ export const enUS: ResolvedLocale = {
     hint: 'Click or drag a file to upload',
     hintMultiple: 'Click or drag files to upload',
     remove: 'Remove {name}',
+    retry: 'Retry {name}',
+    uploading: 'Uploading {name}',
+    done: 'Uploaded',
+    doneAnnouncement: '{name} uploaded',
+    error: 'Upload failed',
+    errorAnnouncement: '{name}: {error}',
   },
 };
 
@@ -197,6 +204,7 @@ export const koKR: ResolvedLocale = {
     confirm: '확인',
     error: '작업을 완료하지 못했습니다. 다시 시도해 주세요.',
   },
+  Progress: { indeterminate: '진행 중' },
   Rate: {
     label: '평점',
     item: '별 {total}개 중 {score}개',
@@ -259,6 +267,12 @@ export const koKR: ResolvedLocale = {
     hint: '클릭하거나 파일을 끌어 놓아 업로드',
     hintMultiple: '클릭하거나 파일들을 끌어 놓아 업로드',
     remove: '{name} 삭제',
+    retry: '{name} 다시 시도',
+    uploading: '{name} 업로드 중',
+    done: '업로드됨',
+    doneAnnouncement: '{name} 업로드 완료',
+    error: '업로드 실패',
+    errorAnnouncement: '{name}: {error}',
   },
 };
 

@@ -7,7 +7,7 @@ import UploadDemo from '../../../src/demo/upload-demo';
 
 # Upload
 
-A click-or-drag dropzone that renders selected files as a removable list, with image previews (data URLs by default, see `preview`). Uncontrolled by default; pass `value` + `onChange` to control it.
+A click-or-drag dropzone that renders selected files as a removable list, with image previews (data URLs by default, see `preview`). Entries can show upload progress, success and failure. Uncontrolled by default; pass `value` + `onChange` to control it.
 
 ```tsx
 import { Upload } from '@jbpark/ui-kit';
@@ -19,21 +19,23 @@ import { Upload } from '@jbpark/ui-kit';
 
 ## Props
 
-| Prop           | Type                                                                  | Default      |
-| -------------- | --------------------------------------------------------------------- | ------------ |
-| `multiple`     | `boolean`                                                             | `true`       |
-| `accept`       | `string` (input `accept`, e.g. `'image/*'`)                           | `'image/*'`  |
-| `maxCount`     | `number` (max files; omit for unlimited)                              | -            |
-| `disabled`     | `boolean`                                                             | -            |
-| `preview`      | `'data-url' \| 'object-url' \| false`                                 | `'data-url'` |
-| `value`        | `UploadFile[]` (controlled)                                           | -            |
-| `defaultValue` | `UploadFile[]`                                                        | `[]`         |
-| `onChange`     | `(files: UploadFile[]) => void`                                       | -            |
-| `onReject`     | `(info: { file: File; reason: 'max-count' \| 'read-error' }) => void` | -            |
-| `classNames`   | `{ dropzone?: string; list?: string; item?: string }`                 | -            |
-| `className`    | `string`                                                              | -            |
+| Prop           | Type                                                                                | Default      |
+| -------------- | ----------------------------------------------------------------------------------- | ------------ |
+| `multiple`     | `boolean`                                                                           | `true`       |
+| `accept`       | `string` (input `accept`, e.g. `'image/*'`)                                         | `'image/*'`  |
+| `maxCount`     | `number` (max files; omit for unlimited)                                            | -            |
+| `maxSize`      | `number` (largest file in bytes; omit for unlimited)                                | -            |
+| `disabled`     | `boolean`                                                                           | -            |
+| `preview`      | `'data-url' \| 'object-url' \| false`                                               | `'data-url'` |
+| `value`        | `UploadFile[]` (controlled)                                                         | -            |
+| `defaultValue` | `UploadFile[]`                                                                      | `[]`         |
+| `onChange`     | `(files: UploadFile[]) => void`                                                     | -            |
+| `onReject`     | `(info: { file: File; reason: 'max-size' \| 'max-count' \| 'read-error' }) => void` | -            |
+| `onRetry`      | `(file: UploadFile) => void` (adds a retry button to failed entries)                | -            |
+| `classNames`   | `{ dropzone?: string; list?: string; item?: string }`                               | -            |
+| `className`    | `string`                                                                            | -            |
 
-`UploadFile` is `{ uid: string; name: string; url: string; file?: File }`, where `url` is the preview source chosen by `preview`. `file` is the original `File` for entries created by picking or dropping a file, so it can be uploaded as is; entries you pass in through `value` or `defaultValue` (for example files uploaded earlier) can leave it out. Files exceeding `maxCount` or that fail to read are surfaced through `onReject` rather than being added.
+`UploadFile` is `{ uid: string; name: string; url: string; file?: File; status?: 'uploading' | 'done' | 'error'; percent?: number; error?: string }`, where `url` is the preview source chosen by `preview`. `file` is the original `File` for entries created by picking or dropping a file, so it can be uploaded as is; entries you pass in through `value` or `defaultValue` (for example files uploaded earlier) can leave it out. Files over `maxSize`, files exceeding `maxCount` and files that fail to read are surfaced through `onReject` rather than being added.
 
 ```tsx
 <Upload
@@ -53,3 +55,60 @@ import { Upload } from '@jbpark/ui-kit';
 - `false` makes no preview: `url` is `''` and no thumbnail is shown. Use it when you only upload `file`.
 
 An entry whose `url` is `''` (including one you pass in) shows no thumbnail.
+
+## Upload status
+
+Upload does not send files. You send them, and set `status` on each entry to show what happens:
+
+- `'uploading'` shows a progress bar. Set `percent` (0 to 100), or leave it out when the progress is unknown.
+- `'done'` shows a check mark.
+- `'error'` shows `error`, or a default message without one. With `onRetry` the entry also gets a retry button.
+
+An entry without a `status` shows only its name. Screen readers hear each change of status, but not every step of `percent`.
+
+```tsx
+const [files, setFiles] = useState<UploadFile[]>([]);
+
+const update = (uid: string, patch: Partial<UploadFile>) =>
+  setFiles(current =>
+    current.map(file => (file.uid === uid ? { ...file, ...patch } : file)),
+  );
+
+const send = async ({ uid, file }: UploadFile) => {
+  update(uid, { status: 'uploading', percent: undefined });
+
+  try {
+    // `uploadFile` stands for your own request.
+    await uploadFile(file!, percent => update(uid, { percent }));
+    update(uid, { status: 'done' });
+  } catch {
+    update(uid, { status: 'error', error: 'Upload failed. Try again.' });
+  }
+};
+
+<Upload
+  value={files}
+  onChange={next => {
+    setFiles(next);
+    next.filter(({ file, status }) => file && !status).forEach(send);
+  }}
+  onRetry={send}
+/>;
+```
+
+Update the list with a function, as `update` does. Files can be added or removed while an upload is running, and a function always starts from the newest list. Removing an entry does not cancel its request; do that in `onChange` if you need to.
+
+## Size limit
+
+A file over `maxSize` is rejected before it is read, and does not use up one of the `maxCount` places. Upload itself shows nothing for a rejected file, so tell the user in `onReject`:
+
+```tsx
+<Upload
+  maxSize={5 * 1024 * 1024}
+  onReject={({ file, reason }) => {
+    if (reason === 'max-size') {
+      Toast.error(`${file.name} is larger than 5 MB.`);
+    }
+  }}
+/>
+```

@@ -78,6 +78,30 @@
   --radius-4xl: calc(var(--radius) + 16px);
 }
 
+/* `Progress` with an unknown value: a bar that crosses the track. */
+@theme {
+  --animate-progress-inline: progress-inline 1.5s ease-in-out infinite;
+  --animate-progress-block: progress-block 1.5s ease-in-out infinite;
+
+  @keyframes progress-inline {
+    from {
+      inset-inline-start: -40%;
+    }
+    to {
+      inset-inline-start: 100%;
+    }
+  }
+
+  @keyframes progress-block {
+    from {
+      bottom: -40%;
+    }
+    to {
+      bottom: 100%;
+    }
+  }
+}
+
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);

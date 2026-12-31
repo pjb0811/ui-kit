@@ -13,7 +13,7 @@ import {
   within,
 } from 'storybook/test';
 
-import { Upload, type UploadFile } from '@repo/ui';
+import { Config, Upload, type UploadFile, koKR } from '@repo/ui';
 import { cn } from '@repo/ui/utils';
 
 const meta: Meta<typeof Upload> = {
@@ -29,8 +29,14 @@ const meta: Meta<typeof Upload> = {
     maxCount: {
       description: '최대 업로드 파일 수 (생략 시 무제한)',
     },
+    maxSize: {
+      description: '파일 하나의 최대 크기(바이트). 넘는 파일은 읽지 않고 거부',
+    },
     accept: {
       description: '업로드 허용 MIME 타입',
+    },
+    onRetry: {
+      description: '실패한 파일에 다시 시도 버튼을 추가',
     },
   },
 };
@@ -306,5 +312,280 @@ export const NoPreview: Story = {
     } finally {
       read.mockRestore();
     }
+  },
+};
+
+const STATUS_FILES: UploadFile[] = [
+  { uid: '1', name: 'half.png', url: '', status: 'uploading', percent: 42.7 },
+  { uid: '2', name: 'unknown.png', url: '', status: 'uploading' },
+  { uid: '3', name: 'done.png', url: '', status: 'done' },
+  {
+    uid: '4',
+    name: 'failed.png',
+    url: '',
+    status: 'error',
+    error: 'The server did not respond.',
+  },
+  { uid: '5', name: 'failed-again.png', url: '', status: 'error' },
+  { uid: '6', name: 'plain.png', url: '' },
+];
+
+export const Status: Story = {
+  name: 'Upload status',
+  args: { defaultValue: STATUS_FILES, onRetry: fn() },
+  render: props => (
+    <div className={cn('w-96')}>
+      <Upload {...props} />
+    </div>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const item = (name: string) =>
+      within(canvas.getByText(name).closest('li')!);
+
+    await expect(
+      item('half.png').getByRole('progressbar', {
+        name: 'Uploading half.png',
+      }),
+    ).toHaveAttribute('aria-valuenow', '42');
+    await expect(item('half.png').getByText('42%')).toBeVisible();
+
+    const unknown = item('unknown.png').getByRole('progressbar');
+
+    await expect(unknown).not.toHaveAttribute('aria-valuenow');
+    await expect(unknown).toHaveAttribute('aria-valuetext', 'In progress');
+
+    await expect(
+      item('done.png').getByRole('img', { name: 'Uploaded' }),
+    ).toBeVisible();
+    await expect(
+      item('failed.png').getByText('The server did not respond.'),
+    ).toBeVisible();
+    await expect(
+      item('failed-again.png').getByText('Upload failed'),
+    ).toBeVisible();
+
+    // An entry without a status has only its name and the remove button.
+    await expect(item('plain.png').getAllByRole('button')).toHaveLength(1);
+    await expect(item('plain.png').queryByRole('progressbar')).toBeNull();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Retry failed.png' }),
+    );
+    await expect(args.onRetry).toHaveBeenCalledTimes(1);
+    await expect(args.onRetry).toHaveBeenCalledWith(STATUS_FILES[3]);
+    await expect(
+      canvas.getAllByRole('button', { name: /^Retry/ }),
+    ).toHaveLength(2);
+    // Entries that were there from the start are not announced.
+    await expect(canvas.getByRole('status')).toBeEmptyDOMElement();
+  },
+};
+
+export const StatusWithoutRetry: Story = {
+  name: 'Failed entries without onRetry',
+  // Storybook adds an action for `onRetry` to the args, so they are not used.
+  render: () => (
+    <div className={cn('w-96')}>
+      <Upload defaultValue={STATUS_FILES.slice(3, 4)} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).queryByRole('button', { name: /^Retry/ }),
+    ).toBeNull();
+  },
+};
+
+export const RetryAndAnnounce: Story = {
+  name: 'Retry keeps focus and announces status',
+  render: function Render() {
+    const [files, setFiles] = useState<UploadFile[]>([
+      { uid: '1', name: 'a.png', url: '', status: 'error', error: 'Offline' },
+    ]);
+    const update = (patch: Partial<UploadFile>) =>
+      setFiles(current => current.map(file => ({ ...file, ...patch })));
+
+    return (
+      <div className={cn('flex w-96 flex-col gap-2')}>
+        <Upload
+          value={files}
+          onChange={setFiles}
+          onRetry={() => update({ status: 'uploading', percent: 0 })}
+        />
+        <button type="button" onClick={() => update({ percent: 50 })}>
+          Half
+        </button>
+        <button type="button" onClick={() => update({ status: 'done' })}>
+          Finish
+        </button>
+        <button
+          type="button"
+          onClick={() => update({ status: 'error', error: 'Offline' })}
+        >
+          Fail
+        </button>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const status = canvas.getByRole('status');
+
+    canvas.getByRole('button', { name: 'Retry a.png' }).focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(canvas.getByRole('listitem')).toHaveFocus());
+    await expect(status).toHaveTextContent('Uploading a.png');
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Half' }));
+    await expect(canvas.getByRole('progressbar')).toHaveAttribute(
+      'aria-valuenow',
+      '50',
+    );
+    await expect(status).toHaveTextContent(/^Uploading a\.png$/);
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Fail' }));
+    await expect(status).toHaveTextContent('a.png: Offline');
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Finish' }));
+    await expect(status).toHaveTextContent('a.png uploaded');
+  },
+};
+
+export const ProgressDuringChanges: Story = {
+  name: 'Progress updates survive adding and removing files',
+  render: function Render() {
+    const [files, setFiles] = useState<UploadFile[]>([
+      { uid: '1', name: 'a.png', url: '', status: 'uploading' },
+      { uid: '2', name: 'b.png', url: '', status: 'uploading' },
+      { uid: '3', name: 'c.png', url: '' },
+    ]);
+    const finish = (uid: string) =>
+      setFiles(current =>
+        current.map(file =>
+          file.uid === uid ? { ...file, status: 'done' } : file,
+        ),
+      );
+
+    // The list changes right after a status update from a timer, before React
+    // renders that update.
+    return (
+      <div id="upload-race" className={cn('flex w-96 flex-col gap-2')}>
+        <Upload preview={false} value={files} onChange={setFiles} />
+        <button
+          type="button"
+          onClick={() =>
+            setTimeout(() => {
+              finish('1');
+              addBatches(
+                document.querySelector<HTMLInputElement>(
+                  '#upload-race input[type="file"]',
+                )!,
+                [[pngFile('d.png', 8)]],
+              );
+            })
+          }
+        >
+          Finish a and add
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            setTimeout(() => {
+              finish('2');
+              document
+                .querySelector<HTMLButtonElement>(
+                  '#upload-race [aria-label="Remove c.png"]',
+                )!
+                .click();
+            })
+          }
+        >
+          Finish b and remove
+        </button>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Finish a and add' }),
+    );
+    await canvas.findByText('d.png');
+    await expect(canvas.getAllByRole('img', { name: 'Uploaded' })).toHaveLength(
+      1,
+    );
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Finish b and remove' }),
+    );
+    await waitFor(() => expect(canvas.queryByText('c.png')).toBeNull());
+    await expect(canvas.getAllByRole('img', { name: 'Uploaded' })).toHaveLength(
+      2,
+    );
+    await expect(canvas.getAllByRole('listitem')).toHaveLength(3);
+  },
+};
+
+export const MaxSize: Story = {
+  name: 'maxSize rejects a file without reading it',
+  args: { maxSize: 100, maxCount: 2, onReject: fn(), onChange: fn() },
+  render: props => (
+    <div className={cn('w-96')}>
+      <Upload {...props} />
+    </div>
+  ),
+  play: async ({ args, canvasElement }) => {
+    const read = spyOn(FileReader.prototype, 'readAsDataURL');
+
+    try {
+      const input =
+        canvasElement.querySelector<HTMLInputElement>('input[type="file"]')!;
+      const big = pngFile('big.png', 101);
+
+      // The large file does not use up one of the two places.
+      addBatches(input, [
+        [big, pngFile('exact.png', 100), pngFile('small.png', 8)],
+      ]);
+
+      await waitFor(() =>
+        expect(listedNames(canvasElement)).toEqual(['exact.png', 'small.png']),
+      );
+      await expect(args.onReject).toHaveBeenCalledTimes(1);
+
+      const [info] = (args.onReject as ReturnType<typeof fn>).mock.calls[0]!;
+
+      await expect(info.reason).toBe('max-size');
+      await expect(info.file).toBe(big);
+      await expect(read).toHaveBeenCalledTimes(2);
+      // By identity: `toHaveBeenCalledWith` finds any two files equal.
+      await expect(read.mock.calls.some(([file]) => file === big)).toBe(false);
+    } finally {
+      read.mockRestore();
+    }
+  },
+};
+
+export const StatusInKorean: Story = {
+  args: { defaultValue: STATUS_FILES, onRetry: fn() },
+  render: props => (
+    <Config locale={koKR}>
+      <div className={cn('w-96')}>
+        <Upload {...props} />
+      </div>
+    </Config>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      canvas.getByRole('progressbar', { name: 'unknown.png 업로드 중' }),
+    ).toHaveAttribute('aria-valuetext', '진행 중');
+    await expect(canvas.getByRole('img', { name: '업로드됨' })).toBeVisible();
+    await expect(canvas.getByText('업로드 실패')).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'failed.png 다시 시도' }),
+    ).toBeVisible();
   },
 };

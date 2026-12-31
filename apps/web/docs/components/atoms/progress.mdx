@@ -7,7 +7,7 @@ import ProgressDemo from '../../../src/demo/progress-demo';
 
 # Progress
 
-A bar that fills to a given percentage, horizontally or vertically.
+A bar that fills to a given percentage, horizontally or vertically. It can also show progress whose value is unknown.
 
 ```tsx
 import { Progress } from '@jbpark/ui-kit';
@@ -17,13 +17,22 @@ import { Progress } from '@jbpark/ui-kit';
 
 <ProgressDemo />
 
+## Unknown progress
+
+Pass `value={null}` while you do not know how far a task is. A short bar moves along the track, and screen readers hear "In progress" (from the `Config` locale) in place of a percentage. With `prefers-reduced-motion` the bar stands still and fills the track in a lighter shade.
+
+```tsx
+<Progress value={null} aria-label="Importing contacts" />
+```
+
 ## Props
 
-| Prop         | Type                                       | Default        |
-| ------------ | ------------------------------------------- | -------------- |
-| `value`      | `number`                                    | -               |
-| `direction`  | `'horizontal' \| 'vertical'`               | `'horizontal'` |
-| `classNames` | `{ background?: string; bar?: string }`    | -               |
-| `className`  | `string`                                    | -               |
+| Prop                     | Type                                    | Default        |
+| ------------------------ | --------------------------------------- | -------------- |
+| `value`                  | `number \| null`                        | -              |
+| `orientation`            | `'horizontal' \| 'vertical'`            | `'horizontal'` |
+| `direction` (deprecated) | `'horizontal' \| 'vertical'`            | `'horizontal'` |
+| `classNames`             | `{ background?: string; bar?: string }` | -              |
+| `className`              | `string`                                | -              |
 
 `value` is clamped to `0`–`100`. `Progress` also accepts the rest of `React.ComponentPropsWithoutRef<'div'>`.
