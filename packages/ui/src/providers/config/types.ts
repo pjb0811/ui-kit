@@ -191,6 +191,12 @@ export interface Locale {
     upcoming?: string;
     error?: string;
   };
+  Table?: {
+    /** Header checkbox, which covers the rows on the current page. */
+    selectAll?: string;
+    /** Read before the content of the row's first cell. */
+    selectRow?: string;
+  };
   Tabs?: { list?: string };
   TimePicker?: { clear?: string };
   Toast?: { region?: string };

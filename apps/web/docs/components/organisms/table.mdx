@@ -62,26 +62,115 @@ For server-side pagination, provide only the current page's rows and the total i
 />
 ```
 
+## Sorting
+
+Set `sortable` on a column to put a sort button in its header. Each press moves on: ascending, descending, then the original order. One column is sorted at a time.
+
+```tsx
+const columns: TableColumn<Person>[] = [
+  { key: 'name', title: 'Name', dataIndex: 'name', sortable: true },
+  {
+    key: 'level',
+    title: 'Level',
+    render: person => <Tag>{person.level}</Tag>,
+    sortable: (a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level),
+  },
+];
+
+<Table
+  columns={columns}
+  data={people}
+  rowKey={person => person.id}
+  defaultSort={{ key: 'name', direction: 'asc' }}
+/>;
+```
+
+- `true` compares the `dataIndex` field: numbers, dates and booleans by size, anything else as text in the language of the `Config` locale's `DatePicker.dateLocale` (English without one). `null`, `undefined`, `''`, `NaN` and invalid dates go last in both directions.
+- A function compares two records in ascending order. Table swaps them for descending order. It is given empty values too.
+- `true` on a column without `dataIndex` leaves the rows as they are, because there is nothing to compare.
+
+Table sorts all of `data` before it takes the current page, and goes back to page 1 when the sort changes. To control the sort, pass `sort` and `onSortChange`; `null` means unsorted.
+
+With server pagination Table does not reorder `data`. Use `onSortChange` to fetch the rows in the new order:
+
+```tsx
+<Table
+  columns={columns}
+  data={currentPagePeople}
+  rowKey={person => person.id}
+  sort={sort}
+  onSortChange={setSort}
+  pagination={{ mode: 'server', total, page, pageSize, onChange: setPage }}
+/>
+```
+
+## Row selection
+
+`selection` adds a checkbox to each row. It needs `rowKey`; without one no checkboxes are shown, and a warning is logged in development.
+
+```tsx
+const [selectedKeys, setSelectedKeys] = useState<React.Key[]>([]);
+
+<Table
+  columns={columns}
+  data={people}
+  rowKey={person => person.id}
+  selection={{
+    selectedKeys,
+    onChange: setSelectedKeys,
+    isSelectable: person => !person.isArchived,
+  }}
+/>;
+```
+
+- Leave out `selectedKeys` to let Table keep the selection, and use `defaultSelectedKeys` for the first one.
+- Selected keys stay when the page, the sort or `data` changes. Remove the keys of deleted rows yourself.
+- The header checkbox covers the current page, or every row without pagination. It skips rows that `isSelectable` rules out.
+- Screen readers hear "Select row" and then the content of the row's first cell, so put the column that names the row first. A selected row has a `data-selected` attribute for styling.
+
+## Fixed header
+
+Set `maxHeight` to scroll the rows under a header that stays in place. A number is in pixels. The scroll area can be focused, so the arrow keys scroll it. Give the table a `caption` or an `aria-label`, which also names the scroll area.
+
+```tsx
+<Table
+  caption="People"
+  columns={columns}
+  data={people}
+  rowKey={person => person.id}
+  maxHeight={320}
+/>
+```
+
+The header background is opaque in this mode, and borders are drawn on the cells rather than the rows. If you set a background with `classNames.header`, use an opaque one.
+
 ## Props
 
-| Prop         | Type                                                               | Default                              |
-| ------------ | ------------------------------------------------------------------ | ------------------------------------ |
-| `columns`    | `TableColumn<T>[]`                                                 | Required                             |
-| `data`       | `T[]`                                                              | `[]`                                 |
-| `rowKey`     | `(record: T, index: number) => React.Key`                          | row index                            |
-| `caption`    | `ReactNode`                                                        | -                                    |
-| `loading`    | `boolean`                                                          | `false`                              |
-| `empty`      | `ReactNode`                                                        | `<Empty />`                          |
-| `size`       | `'small' \| 'middle' \| 'large'`                                   | `Config.componentSize` or `'middle'` |
-| `bordered`   | `boolean`                                                          | `false`                              |
-| `striped`    | `boolean`                                                          | `false`                              |
-| `hoverable`  | `boolean`                                                          | `true`                               |
-| `pagination` | `boolean \| TablePaginationOptions`                                | `false`                              |
-| `classNames` | `{ container?, header?, body?, row?, cell?, empty?, pagination? }` | -                                    |
-| `className`  | `string` (table element)                                           | -                                    |
+| Prop           | Type                                                               | Default                              |
+| -------------- | ------------------------------------------------------------------ | ------------------------------------ |
+| `columns`      | `TableColumn<T>[]`                                                 | Required                             |
+| `data`         | `T[]`                                                              | `[]`                                 |
+| `rowKey`       | `(record: T, index: number) => React.Key`                          | row index                            |
+| `caption`      | `ReactNode`                                                        | -                                    |
+| `loading`      | `boolean`                                                          | `false`                              |
+| `empty`        | `ReactNode`                                                        | `<Empty />`                          |
+| `size`         | `'small' \| 'middle' \| 'large'`                                   | `Config.componentSize` or `'middle'` |
+| `bordered`     | `boolean`                                                          | `false`                              |
+| `striped`      | `boolean`                                                          | `false`                              |
+| `hoverable`    | `boolean`                                                          | `true`                               |
+| `sort`         | `TableSort \| null` (controlled)                                   | -                                    |
+| `defaultSort`  | `TableSort \| null`                                                | `null`                               |
+| `onSortChange` | `(sort: TableSort \| null) => void`                                | -                                    |
+| `selection`    | `TableSelection<T>`                                                | -                                    |
+| `maxHeight`    | `number \| string`                                                 | -                                    |
+| `pagination`   | `boolean \| TablePaginationOptions`                                | `false`                              |
+| `classNames`   | `{ container?, header?, body?, row?, cell?, empty?, pagination? }` | -                                    |
+| `className`    | `string` (table element)                                           | -                                    |
 
 The component also accepts native `<table>` attributes. `caption` provides an accessible name for the table. Loading replaces rows with a skeleton while preserving headers. `empty` appears only when loading is false and there are no rows.
 
-Each column has a required `key` and `title`, plus optional `dataIndex`, `render(record, index)`, `align`, `width`, `className`, and `headerClassName`. Use `render` for rich content or non-text field values.
+Each column has a required `key` and `title`, plus optional `dataIndex`, `render(record, index)`, `sortable`, `align`, `width`, `className`, and `headerClassName`. Use `render` for rich content or non-text field values.
+
+`TableSort` is `{ key: React.Key; direction: 'asc' | 'desc' }`, where `key` is the column's `key`. `TableSelection<T>` is `{ selectedKeys?, defaultSelectedKeys?, onChange?(keys), isSelectable?(record) }`.
 
 `TablePaginationOptions` accepts Pagination's props except `total`. Client mode derives `total` from `data.length`; server mode requires a `total` key, which may be `undefined` while the count is loading. Pages are 1-based. Use `page`/`pageSize` with callbacks to control them, or `defaultPage`/`defaultPageSize` for internal state. Pagination resets to page 1 when page size changes and clamps the displayed page when the row count shrinks. While there are no rows (client mode) or no `total` (server mode), for example during a refetch, the internal page is kept and shown again once the rows return. The rendered table row index passed to `render` and `rowKey` is relative to the visible page.

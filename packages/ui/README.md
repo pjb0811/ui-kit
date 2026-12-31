@@ -105,21 +105,21 @@ Composite components combining multiple atoms
 
 Complex UI sections
 
-| Component          | Description                                                                       | Sub-components                                                                              |
-| ------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **Calendar**       | A month view for picking dates or showing date content                            | -                                                                                           |
-| **CommandPalette** | A searchable dialog that finds and runs commands                                  | -                                                                                           |
-| **Drawer**         | A controlled panel that slides in from any edge                                   | -                                                                                           |
-| **Form**           | Form layout with labeled fields, descriptions and error messages                  | `Field`, `Control`                                                                          |
-| **Image**          | A content image with load and error states and an optional enlarged preview       | -                                                                                           |
-| **List**           | A collection with loading, empty and infinite-scroll states                       | `Item`                                                                                      |
-| **Modal**          | A dialog, controlled or fired imperatively                                        | `confirm`, `info`, `success`, `warning`, `error`, `destroy`, `destroyAll`                   |
-| **Swiper**         | A touch-friendly carousel over Swiper.js                                          | `Slide`                                                                                     |
-| **Table**          | A data table with custom cells, loading and empty states, and optional pagination | -                                                                                           |
-| **Toast**          | Imperative, auto-dismissing notifications                                         | `open`, `info`, `success`, `warning`, `error`, `loading`, `config`, `destroy`, `destroyAll` |
-| **Tour**           | A guided walkthrough of steps anchored to elements                                | -                                                                                           |
-| **Tree**           | A hierarchical list with expand, select and lazy loading                          | -                                                                                           |
-| **TreeSelect**     | A select whose options are a tree                                                 | -                                                                                           |
+| Component          | Description                                                                      | Sub-components                                                                              |
+| ------------------ | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Calendar**       | A month view for picking dates or showing date content                           | -                                                                                           |
+| **CommandPalette** | A searchable dialog that finds and runs commands                                 | -                                                                                           |
+| **Drawer**         | A controlled panel that slides in from any edge                                  | -                                                                                           |
+| **Form**           | Form layout with labeled fields, descriptions and error messages                 | `Field`, `Control`                                                                          |
+| **Image**          | A content image with load and error states and an optional enlarged preview      | -                                                                                           |
+| **List**           | A collection with loading, empty and infinite-scroll states                      | `Item`                                                                                      |
+| **Modal**          | A dialog, controlled or fired imperatively                                       | `confirm`, `info`, `success`, `warning`, `error`, `destroy`, `destroyAll`                   |
+| **Swiper**         | A touch-friendly carousel over Swiper.js                                         | `Slide`                                                                                     |
+| **Table**          | A data table with sorting, row selection, a fixed header and optional pagination | -                                                                                           |
+| **Toast**          | Imperative, auto-dismissing notifications                                        | `open`, `info`, `success`, `warning`, `error`, `loading`, `config`, `destroy`, `destroyAll` |
+| **Tour**           | A guided walkthrough of steps anchored to elements                               | -                                                                                           |
+| **Tree**           | A hierarchical list with expand, select and lazy loading                         | -                                                                                           |
+| **TreeSelect**     | A select whose options are a tree                                                | -                                                                                           |
 
 ## Templates
 
@@ -239,10 +239,10 @@ A `locale` can also be partial. Shared words sit at the top level, and component
 
 A component's own prop (`nextLabel`, `labels`, `placeholder`, ...) still wins over the locale. Strings with `{name}` placeholders, such as `Tour.progress` (`'Step {current} of {total}'`) or `Upload.remove` (`'Remove {name}'`), are filled in by the component.
 
-| Keys                                                                                                                                                                                                                                                                 | Used by                      |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| `close`, `clear`, `back`, `ok`, `cancel`, `loading`, `retry`, `loadFailed`, `expand`, `collapse`, `backToTop`, `preview`, `search`, `searchPlaceholder`, `noData`, `noResults`                                                                                       | Shared by several components |
-| `Anchor`, `AutoComplete`, `Breadcrumb`, `Cascader`, `CommandPalette`, `DatePicker`, `InputNumber`, `Mentions`, `Pagination`, `Popconfirm`, `Progress`, `RichTextEditor`, `Select`, `Steps`, `Tabs`, `TimePicker`, `Tour`, `Transfer`, `Tree`, `TreeSelect`, `Upload` | That component               |
+| Keys                                                                                                                                                                                                                                                                          | Used by                      |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `close`, `clear`, `back`, `ok`, `cancel`, `loading`, `retry`, `loadFailed`, `expand`, `collapse`, `backToTop`, `preview`, `search`, `searchPlaceholder`, `noData`, `noResults`                                                                                                | Shared by several components |
+| `Anchor`, `AutoComplete`, `Breadcrumb`, `Cascader`, `CommandPalette`, `DatePicker`, `InputNumber`, `Mentions`, `Pagination`, `Popconfirm`, `Progress`, `RichTextEditor`, `Select`, `Steps`, `Table`, `Tabs`, `TimePicker`, `Tour`, `Transfer`, `Tree`, `TreeSelect`, `Upload` | That component               |
 
 The `Locale` type lists every key, and `enUS` holds the default text.
 
