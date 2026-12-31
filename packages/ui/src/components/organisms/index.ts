@@ -23,6 +23,8 @@ export type {
   Column as TableColumn,
   PaginationOptions as TablePaginationOptions,
   Props as TableProps,
+  Selection as TableSelection,
+  Sort as TableSort,
 } from './table';
 export { Toast } from './toast';
 export type {

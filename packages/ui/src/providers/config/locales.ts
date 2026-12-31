@@ -103,6 +103,10 @@ export const enUS: ResolvedLocale = {
     upcoming: 'Upcoming',
     error: 'Error',
   },
+  Table: {
+    selectAll: 'Select all rows on this page',
+    selectRow: 'Select row',
+  },
   Tabs: { list: 'Tabs' },
   TimePicker: { clear: 'Clear time' },
   Toast: { region: 'Notifications' },
@@ -239,6 +243,10 @@ export const koKR: ResolvedLocale = {
     current: '현재 단계',
     upcoming: '예정',
     error: '오류',
+  },
+  Table: {
+    selectAll: '이 페이지의 모든 행 선택',
+    selectRow: '행 선택',
   },
   Tabs: { list: '탭' },
   TimePicker: { clear: '시간 지우기' },

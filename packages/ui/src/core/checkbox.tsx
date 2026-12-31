@@ -27,7 +27,8 @@ function Checkbox({
         data-disabled:cursor-not-allowed data-disabled:opacity-50
         data-indeterminate:border-primary data-indeterminate:bg-primary
         data-indeterminate:text-primary-foreground dark:bg-input/30
-        dark:aria-invalid:ring-destructive/40 dark:data-checked:bg-primary`,
+        dark:aria-invalid:ring-destructive/40 dark:data-checked:bg-primary
+        dark:data-indeterminate:bg-primary`,
         className,
         //
       )}
