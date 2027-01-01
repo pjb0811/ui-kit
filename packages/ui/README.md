@@ -57,6 +57,7 @@ Basic UI building blocks
 | **Popover**        | A floating panel anchored to a trigger element                | -                                     |
 | **Progress**       | A bar for a percentage or for unknown progress                | -                                     |
 | **Radio**          | A single radio, or a group for mutually-exclusive options     | `Group`                               |
+| **QRCode**         | A QR code for a link or text, with loading and expired states | -                                     |
 | **Rate**           | A star rating input                                           | -                                     |
 | **RichTextEditor** | A TipTap-based editor over an HTML string                     | -                                     |
 | **Segmented**      | A single-choice control for switching views                   | -                                     |
@@ -239,10 +240,10 @@ A `locale` can also be partial. Shared words sit at the top level, and component
 
 A component's own prop (`nextLabel`, `labels`, `placeholder`, ...) still wins over the locale. Strings with `{name}` placeholders, such as `Tour.progress` (`'Step {current} of {total}'`) or `Upload.remove` (`'Remove {name}'`), are filled in by the component.
 
-| Keys                                                                                                                                                                                                                                                                          | Used by                      |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| `close`, `clear`, `back`, `ok`, `cancel`, `loading`, `retry`, `loadFailed`, `expand`, `collapse`, `backToTop`, `preview`, `search`, `searchPlaceholder`, `noData`, `noResults`                                                                                                | Shared by several components |
-| `Anchor`, `AutoComplete`, `Breadcrumb`, `Cascader`, `CommandPalette`, `DatePicker`, `InputNumber`, `Mentions`, `Pagination`, `Popconfirm`, `Progress`, `RichTextEditor`, `Select`, `Steps`, `Table`, `Tabs`, `TimePicker`, `Tour`, `Transfer`, `Tree`, `TreeSelect`, `Upload` | That component               |
+| Keys                                                                                                                                                                                                                                                                                    | Used by                      |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `close`, `clear`, `back`, `ok`, `cancel`, `loading`, `retry`, `loadFailed`, `expand`, `collapse`, `backToTop`, `preview`, `search`, `searchPlaceholder`, `noData`, `noResults`                                                                                                          | Shared by several components |
+| `Anchor`, `AutoComplete`, `Breadcrumb`, `Cascader`, `CommandPalette`, `DatePicker`, `InputNumber`, `Mentions`, `Pagination`, `Popconfirm`, `Progress`, `QRCode`, `RichTextEditor`, `Select`, `Steps`, `Table`, `Tabs`, `TimePicker`, `Tour`, `Transfer`, `Tree`, `TreeSelect`, `Upload` | That component               |
 
 The `Locale` type lists every key, and `enUS` holds the default text.
 

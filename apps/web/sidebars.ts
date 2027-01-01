@@ -62,6 +62,7 @@ const sidebars: SidebarsConfig = {
         'components/atoms/popover',
         'components/atoms/tooltip',
         'components/molecules/card',
+        'components/atoms/qr-code',
         'components/molecules/descriptions',
         'components/molecules/statistic',
         'components/molecules/timeline',

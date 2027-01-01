@@ -1,0 +1,81 @@
+---
+sidebar_position: 19
+title: QRCode
+---
+
+import QRCodeDemo from '../../../src/demo/qr-code-demo';
+
+# QRCode
+
+Shows a link or other text as a QR code. The code is made in the browser or on the server, and its value is not sent anywhere.
+
+```tsx
+import { QRCode } from '@jbpark/ui-kit';
+
+<QRCode
+  value="https://example.com/invite/8F3K2Q"
+  label="QR code for the invite link"
+  fallback={
+    <a href="https://example.com/invite/8F3K2Q">example.com/invite/8F3K2Q</a>
+  }
+/>;
+```
+
+<QRCodeDemo />
+
+Give a `fallback` with the same information as the code. Someone who reads this page on their phone, or who uses a screen reader, cannot scan it.
+
+## Size and error correction
+
+`size` covers the whole image, including the empty margin of four modules (the small squares) that scanners need. Keep other content out of that margin. The code is black on white in every theme, because many scanners cannot read a light code on a dark background.
+
+Longer values and higher levels of `errorCorrection` make more, smaller modules. These sizes give each module at least 4 pixels, which scans reliably. Below 3 pixels some scanners fail on a standard-density screen.
+
+| UTF-8 bytes in `value` | `L`   | `M`   | `Q`   | `H`   |
+| ---------------------- | ----- | ----- | ----- | ----- |
+| Up to 25               | 140px | 140px | 150px | 170px |
+| Up to 50               | 150px | 170px | 180px | 200px |
+| Up to 100              | 180px | 200px | 230px | 260px |
+| Up to 200              | 250px | 260px | 300px | 340px |
+| Up to 400              | 310px | 340px | 410px | 440px |
+
+Use `M`, the default, on screens. `Q` and `H` help with printed codes that can get dirty or damaged.
+
+## Values that cannot be shown
+
+- `''` shows "No QR code yet" in place of a code.
+- A value that is too long shows "Unable to create a QR code". The limit is 2,953 bytes at `L`, 2,331 at `M`, 1,663 at `Q` and 1,273 at `H`. Most Korean characters take 3 bytes, and most emoji take 4. Text of only digits, or only digits, capital letters and a few symbols, can be longer.
+- A string that is not valid Unicode, such as half of an emoji, shows the same message.
+
+None of these throws an error, and `fallback` stays visible.
+
+## Loading and expired codes
+
+QRCode does not fetch or expire anything itself. Set `status` to show what your app knows:
+
+```tsx
+<QRCode
+  value={loginUrl}
+  status={isFetching ? 'loading' : isExpired ? 'expired' : 'active'}
+  onRefresh={fetchNewCode}
+/>
+```
+
+While it is loading or expired the code is taken out of the page, so an old code cannot be scanned. With `onRefresh` an expired code has a refresh button, which `disabled` turns off. Screen readers hear when the code expires.
+
+## Props
+
+| Prop              | Type                                                     | Default                    |
+| ----------------- | -------------------------------------------------------- | -------------------------- |
+| `value`           | `string`                                                 | Required                   |
+| `size`            | `number` (pixels; a narrower container shrinks the code) | `160`                      |
+| `errorCorrection` | `'L' \| 'M' \| 'Q' \| 'H'`                               | `'M'`                      |
+| `status`          | `'active' \| 'loading' \| 'expired'`                     | `'active'`                 |
+| `onRefresh`       | `() => void`                                             | -                          |
+| `disabled`        | `boolean` (the refresh button)                           | -                          |
+| `label`           | `string` (name of the image for screen readers)          | `'QR code'`, from `Config` |
+| `fallback`        | `ReactNode`                                              | -                          |
+| `classNames`      | `{ code?: string; message?: string; fallback?: string }` | -                          |
+| `className`       | `string`                                                 | -                          |
+
+`QRCode` also accepts the other attributes of a `<div>`.

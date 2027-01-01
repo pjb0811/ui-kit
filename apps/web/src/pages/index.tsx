@@ -55,7 +55,7 @@ const CATEGORIES = [
   {
     name: 'Data Display',
     components:
-      'Card, Descriptions, Timeline, Collapse, List, Tree, Marquees, Popover, Swiper, Empty',
+      'Card, Descriptions, Timeline, Collapse, List, Tree, Marquees, Popover, QRCode, Swiper, Empty',
   },
   {
     name: 'Feedback',

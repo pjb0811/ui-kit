@@ -151,6 +151,16 @@ export interface Locale {
     /** Read in place of a percentage while the value is `null`. */
     indeterminate?: string;
   };
+  QRCode?: {
+    /** Name of the image for screen readers. */
+    label?: string;
+    expired?: string;
+    refresh?: string;
+    /** Shown when `value` is `''`. */
+    empty?: string;
+    /** Shown when `value` is too long or not valid text. */
+    error?: string;
+  };
   Rate?: {
     label?: string;
     /** A star's label. `{score}` and `{total}` are star counts. */
