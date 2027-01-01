@@ -29,6 +29,7 @@ export default defineConfig({
     Transfer: 'src/components/molecules/transfer.tsx',
     Tour: 'src/components/organisms/tour.tsx',
     Tree: 'src/components/organisms/tree.tsx',
+    QRCode: 'src/components/atoms/qr-code.tsx',
     Rate: 'src/components/atoms/rate.tsx',
     Cascader: 'src/components/atoms/cascader.tsx',
     Alert: 'src/components/molecules/alert.tsx',

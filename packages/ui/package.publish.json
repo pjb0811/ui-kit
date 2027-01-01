@@ -86,6 +86,11 @@
       "import": "./dist/Timeline.mjs",
       "default": "./dist/Timeline.mjs"
     },
+    "./QRCode": {
+      "types": "./dist/QRCode.d.mts",
+      "import": "./dist/QRCode.mjs",
+      "default": "./dist/QRCode.mjs"
+    },
     "./Rate": {
       "types": "./dist/Rate.d.mts",
       "import": "./dist/Rate.mjs",

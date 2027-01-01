@@ -68,6 +68,13 @@ export const enUS: ResolvedLocale = {
     error: 'Unable to complete the action. Please try again.',
   },
   Progress: { indeterminate: 'In progress' },
+  QRCode: {
+    label: 'QR code',
+    expired: 'QR code expired',
+    refresh: 'Refresh',
+    empty: 'No QR code yet',
+    error: 'Unable to create a QR code',
+  },
   Rate: {
     label: 'Rating',
     item: '{score} of {total} stars',
@@ -209,6 +216,13 @@ export const koKR: ResolvedLocale = {
     error: '작업을 완료하지 못했습니다. 다시 시도해 주세요.',
   },
   Progress: { indeterminate: '진행 중' },
+  QRCode: {
+    label: 'QR 코드',
+    expired: '만료된 QR 코드',
+    refresh: '새로고침',
+    empty: '아직 QR 코드가 없습니다',
+    error: 'QR 코드를 만들 수 없습니다',
+  },
   Rate: {
     label: '평점',
     item: '별 {total}개 중 {score}개',

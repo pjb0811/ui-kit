@@ -62,6 +62,8 @@ export { Tooltip } from './tooltip';
 export type { Props as TooltipProps } from './tooltip';
 export { Typography } from './typography';
 export type { Props as TypographyProps } from './typography';
+export { QRCode } from './qr-code';
+export type { Props as QRCodeProps } from './qr-code';
 export { Rate } from './rate';
 export { Cascader } from './cascader';
 export type {

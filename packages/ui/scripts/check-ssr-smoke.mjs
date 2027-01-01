@@ -233,6 +233,7 @@ const fixtures = {
     targetKeys: ['b'],
     searchable: true,
   },
+  QRCode: { value: 'https://example.com', fallback: 'example.com' },
   Rate: { defaultValue: 3, 'aria-label': 'Product rating' },
   Cascader: {
     options: [
