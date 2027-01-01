@@ -1,5 +1,35 @@
 # @repo/ui
 
+## 11.4.0
+
+### Minor Changes
+
+- 15a9da2: DatePicker accepts `minDate`, `maxDate` and `disabledDate`, with the same meaning as on Calendar. They compare local calendar days. A value outside the limits is still shown, and the popup opens on the nearest month that has a day to choose. With `showTime` the limits apply to the day and not to the time.
+
+  Add `DatePicker.Range`, which picks a start and an end date. Its value is `{ start, end }`, and `onChange` is called only with a complete range. The same limits apply, and a range never contains a day ruled out by `disabledDate`. In a form it submits two `YYYY-MM-DD` entries under its `name`.
+
+  DatePicker's calendar now follows `Config`: its month names, weekday names, labels and first day of the week come from the `locale`, and it follows `direction`. Before, they were always English. The `DatePicker` locale group has new keys for this text.
+
+- 630c458: Table sorts by column. `sortable` on a column puts a button in its header that moves through ascending, descending and the original order; pass a compare function for an order of your own. The sort covers all of `data` before pagination, and empty values go last. Use `sort`, `defaultSort` and `onSortChange` to set or follow it. With server pagination Table only reports the change.
+
+  Table selects rows with `selection`. The header checkbox covers the current page, and selected keys are kept when the page or the sort changes. It needs `rowKey`.
+
+  Table keeps its header in place while the rows scroll with `maxHeight`.
+
+  A Table that uses none of these renders as before. There is a new `Table` locale group.
+
+  An indeterminate Checkbox is filled in dark mode too. Before, its dash was hardly visible there.
+
+- 3f78c4d: Upload shows what happens to each file. An `UploadFile` can have a `status` (`'uploading'`, `'done'` or `'error'`), a `percent` and an `error` message, and `onRetry` adds a retry button to failed entries. Upload still sends nothing itself. Changes of status are announced to screen readers. Entries without a `status` look the same as before.
+
+  Add `maxSize` to Upload, in bytes. A larger file is rejected before it is read and does not count against `maxCount`. `onReject` reports it with the new reason `'max-size'`, so a `switch` that must cover every reason needs a case for it.
+
+  Adding or removing a file no longer drops a `value` update made at the same moment. A file that is still being read when Upload unmounts is no longer added.
+
+  Progress accepts `value={null}` for unknown progress. It shows a moving bar, which stands still with `prefers-reduced-motion`.
+
+  The `Upload` locale group has new keys, and there is a new `Progress` group.
+
 ## 11.3.0
 
 ### Minor Changes
